@@ -1,337 +1,756 @@
 
-"""BewegungsLabor – Grafische Darstellung (statisches Grundlayout)."""
+"""Grafische Darstellung und Benutzeroberfläche des BewegungsLabors."""
 
 import py5
-from motion import SIMULATION_DURATION, TRACK_LENGTH
 
 
-# Fenster und Layout
+# ============================================================
+# 1. Fenster und Layout
+# ============================================================
+
 WINDOW_WIDTH = 1200
 WINDOW_HEIGHT = 680
+
 MARGIN = 24
-GAP = 16
-PADDING = 20
-HEADER_HEIGHT = 76
+GAP = 20
+PADDING = 16
 PANEL_RADIUS = 12
-BUTTON_RADIUS = 7
-LEFT_WIDTH = 784
-RIGHT_WIDTH = WINDOW_WIDTH - 2 * MARGIN - GAP - LEFT_WIDTH
-LEFT_X = MARGIN
-RIGHT_X = LEFT_X + LEFT_WIDTH + GAP
-CONTENT_Y = HEADER_HEIGHT + GAP
 
-# Bereiche: (x, y, Breite, Höhe)
-HEADER_PANEL = (0, 0, WINDOW_WIDTH, HEADER_HEIGHT)
-TRACK_PANEL = (LEFT_X, CONTENT_Y, LEFT_WIDTH, 166)
-DIAGRAM_Y = TRACK_PANEL[1] + TRACK_PANEL[3] + GAP
-DIAGRAM_PANEL = (LEFT_X, DIAGRAM_Y, LEFT_WIDTH,
-                 WINDOW_HEIGHT - MARGIN - DIAGRAM_Y)
-SELECTION_PANEL = (RIGHT_X, CONTENT_Y, RIGHT_WIDTH, 196)
-CONTROLS_PANEL = (RIGHT_X, SELECTION_PANEL[1] + SELECTION_PANEL[3] + GAP,
-                  RIGHT_WIDTH, 100)
-MEASUREMENTS_PANEL = (RIGHT_X, CONTROLS_PANEL[1] + CONTROLS_PANEL[3] + GAP,
-                      RIGHT_WIDTH, 132)
-COMPARISON_Y = MEASUREMENTS_PANEL[1] + MEASUREMENTS_PANEL[3] + GAP
-COMPARISON_PANEL = (RIGHT_X, COMPARISON_Y, RIGHT_WIDTH,
-                    WINDOW_HEIGHT - MARGIN - COMPARISON_Y)
+LEFT_WIDTH = 772
+RIGHT_X = MARGIN + LEFT_WIDTH + GAP
+RIGHT_WIDTH = WINDOW_WIDTH - RIGHT_X - MARGIN
 
-# Farben (RGB)
-COLOR_BACKGROUND = (241, 245, 249)
-COLOR_PANEL = (255, 255, 255)
-COLOR_HEADER = (23, 44, 67)
-COLOR_TEXT = (51, 65, 85)
-COLOR_TEXT_SECONDARY = (100, 116, 139)
-COLOR_TEXT_LIGHT = (255, 255, 255)
-COLOR_HEADER_SUBTITLE = (203, 213, 225)
-COLOR_BORDER = (213, 222, 232)
-COLOR_GRID = (226, 232, 240)
-COLOR_AXIS = COLOR_TEXT
-COLOR_TRACK = (203, 213, 225)
-COLOR_DISABLED = (226, 232, 240)
-COLOR_DISABLED_TEXT = COLOR_TEXT_SECONDARY
-COLOR_SELECTED = (237, 244, 252)
-COLOR_MEASUREMENT = COLOR_BACKGROUND
+# Darstellungsbereiche: x, y, Breite, Höhe
+TRACK_PANEL = (MARGIN, 94, LEFT_WIDTH, 160)
+DIAGRAM_PANEL = (MARGIN, 274, LEFT_WIDTH, 382)
+
+SELECTION_PANEL = (RIGHT_X, 94, RIGHT_WIDTH, 150)
+SETTINGS_PANEL = (RIGHT_X, 256, RIGHT_WIDTH, 132)
+CONTROLS_PANEL = (RIGHT_X, 400, RIGHT_WIDTH, 82)
+MEASUREMENTS_PANEL = (RIGHT_X, 494, RIGHT_WIDTH, 94)
+COMPARISON_PANEL = (RIGHT_X, 600, RIGHT_WIDTH, 56)
+
+# Bewegungsstrecke
+TRACK_X1 = MARGIN + 64
+TRACK_X2 = MARGIN + LEFT_WIDTH - 32
+TRACK_Y = 188
+
+# Diagrammfläche
+PLOT_X1 = TRACK_X1
+PLOT_X2 = TRACK_X2
+PLOT_Y1 = 352
+PLOT_Y2 = 604
+
+# Einstellbare Versuchsparameter
+MIN_SPEED = 2
+MAX_SPEED = 8
+MIN_DURATION = 5
+MAX_DURATION = 15
+
+# Feste physikalische Darstellungsskalen
+MAX_DISTANCE = MAX_SPEED * MAX_DURATION
+MAX_TIME = MAX_DURATION
+MAX_VELOCITY = 20
+
+
+# ============================================================
+# 2. Farben und Typografie
+# ============================================================
+
+BACKGROUND = "#F1F5F9"
+WHITE = "#FFFFFF"
+TEXT_PRIMARY = "#0F172A"
+TEXT_SECONDARY = "#475569"
+BORDER = "#CBD5E1"
+GRID = "#E2E8F0"
+AXIS = "#334155"
+
+INACTIVE_BACKGROUND = "#E2E8F0"
+INACTIVE_TEXT = "#64748B"
+NEUTRAL_BACKGROUND = "#F8FAFC"
 
 MOTION_COLORS = {
-    "uniform": (37, 99, 184),
-    "accelerated": (22, 129, 107),
-    "decelerated": (192, 96, 22),
+    "uniform": "#1D4ED8",
+    "accelerated": "#0F766E",
+    "decelerated": "#B45309"
 }
+
+MOTION_BACKGROUNDS = {
+    "uniform": "#EFF6FF",
+    "accelerated": "#F0FDFA",
+    "decelerated": "#FFFBEB"
+}
+
 MOTION_LABELS = {
     "uniform": "Gleichförmig",
     "accelerated": "Gleichmässig beschleunigt",
-    "decelerated": "Gleichmässig verzögert",
+    "decelerated": "Gleichmässig verzögert"
 }
 
-# Typografie
-FONT_NAME = "Arial"
-FONT_NAME_BOLD = "Arial Bold"
-FONT_TITLE = 29
-FONT_SUBTITLE = 17
-FONT_SECTION = 21
-FONT_BUTTON = 17
-FONT_LABEL = 16
-FONT_SMALL = 14
-FONT_VALUE = 28
+TITLE_SIZE = 32
+SUBTITLE_SIZE = 18
+HEADING_SIZE = 20
+TEXT_SIZE = 16
+SMALL_SIZE = 14
+VALUE_SIZE = 24
+
 font_regular = None
 font_bold = None
 
-# Strecke und Diagramm
-TRACK_START_X = TRACK_PANEL[0] + 48
-TRACK_END_X = TRACK_PANEL[0] + TRACK_PANEL[2] - 48
-TRACK_Y = TRACK_PANEL[1] + 91
-OBJECT_DIAMETER = 26
-PLOT_LEFT = DIAGRAM_PANEL[0] + 70
-PLOT_RIGHT = DIAGRAM_PANEL[0] + DIAGRAM_PANEL[2] - 42
-PLOT_TOP = DIAGRAM_PANEL[1] + 75
-PLOT_BOTTOM = DIAGRAM_PANEL[1] + DIAGRAM_PANEL[3] - 64
-TIME_TICK_STEP = 1
-DISTANCE_TICK_STEP = 10
 
-# Schaltflächen
-BUTTON_INSET = 18
-BUTTON_GAP = 6
-SELECTION_BUTTON_HEIGHT = 40
-MOTION_BUTTONS = {}
-for index, motion_key in enumerate(MOTION_LABELS):
-    MOTION_BUTTONS[motion_key] = (
-        SELECTION_PANEL[0] + BUTTON_INSET,
-        SELECTION_PANEL[1] + 43 + index * (SELECTION_BUTTON_HEIGHT + BUTTON_GAP),
-        SELECTION_PANEL[2] - 2 * BUTTON_INSET,
-        SELECTION_BUTTON_HEIGHT,
-    )
-START_BUTTON = (CONTROLS_PANEL[0] + BUTTON_INSET,
-                CONTROLS_PANEL[1] + 44, 190, 39)
-RESET_BUTTON = (START_BUTTON[0] + START_BUTTON[2] + 10,
-                START_BUTTON[1], CONTROLS_PANEL[2] - 2 * BUTTON_INSET - 200,
-                START_BUTTON[3])
-COMPARE_BUTTON = (COMPARISON_PANEL[0] + BUTTON_INSET,
-                  COMPARISON_PANEL[1] + 38,
-                  COMPARISON_PANEL[2] - 2 * BUTTON_INSET, 33)
+# ============================================================
+# 3. Initialisierung und grafische Hilfsfunktionen
+# ============================================================
 
+def setup_visualization():
+    """Initialisiert Schriftarten und grundlegende Zeichenmodi."""
 
-def init_fonts():
-    """Initialisiert die Schriften einmal beim Programmstart."""
     global font_regular, font_bold
-    available_fonts = py5.Py5Font.list()
-    regular_name = FONT_NAME if FONT_NAME in available_fonts else "SansSerif"
-    bold_name = FONT_NAME_BOLD if FONT_NAME_BOLD in available_fonts else "SansSerif.bold"
-    font_regular = py5.create_font(regular_name, 32)
-    font_bold = py5.create_font(bold_name, 32)
 
+    font_regular = py5.create_font("SansSerif", 24)
+    font_bold = py5.create_font("SansSerif.bold", 32)
 
-# Wiederverwendbare Zeichenfunktionen
-
-def draw_label(text, x, y, size=FONT_LABEL, color=COLOR_TEXT,
-               bold=False, align=py5.LEFT):
-    """Zeichnet eine einheitlich formatierte Beschriftung."""
-    py5.push_style()
-    py5.text_font(font_bold if bold else font_regular, size)
-    py5.text_align(align, py5.CENTER)
-    py5.fill(*color)
-    py5.no_stroke()
-    py5.text(text, x, y)
-    py5.pop_style()
-
-
-def draw_box(bounds, fill_color, border_color=None, radius=BUTTON_RADIUS):
-    """Zeichnet ein Rechteck mit optionalem Rahmen."""
-    x, y, width, height = bounds
-    py5.push_style()
     py5.rect_mode(py5.CORNER)
-    py5.fill(*fill_color)
-    if border_color is None:
-        py5.no_stroke()
+    py5.ellipse_mode(py5.CENTER)
+
+
+def draw_text(value, x, y, size=TEXT_SIZE,
+              color=TEXT_PRIMARY, bold=False, align=None):
+    """Zeichnet Text mit einheitlicher Formatierung."""
+
+    if align is None:
+        align = py5.LEFT
+
+    if bold:
+        py5.text_font(font_bold)
     else:
-        py5.stroke(*border_color)
-        py5.stroke_weight(1)
-    py5.rect(x, y, width, height, radius)
-    py5.pop_style()
+        py5.text_font(font_regular)
+
+    py5.text_size(size)
+    py5.text_align(align, py5.BASELINE)
+    py5.fill(color)
+    py5.no_stroke()
+    py5.text(str(value), x, y)
 
 
-def draw_panel(bounds):
-    """Zeichnet eine einheitliche Hintergrundfläche."""
-    draw_box(bounds, COLOR_PANEL, COLOR_BORDER, PANEL_RADIUS)
+def draw_line(x1, y1, x2, y2, color=AXIS, weight=1):
+    """Zeichnet eine Linie mit festgelegter Farbe und Stärke."""
 
-
-def draw_line(x1, y1, x2, y2, color, weight=1):
-    """Zeichnet eine Linie mit definierter Farbe und Stärke."""
-    py5.push_style()
-    py5.stroke(*color)
+    py5.stroke(color)
     py5.stroke_weight(weight)
     py5.line(x1, y1, x2, y2)
-    py5.pop_style()
 
 
-def draw_circle(x, y, diameter, color, border_color=None, border_weight=1):
-    """Zeichnet einen Kreis mit optionalem Rahmen."""
-    py5.push_style()
-    py5.ellipse_mode(py5.CENTER)
-    py5.fill(*color)
-    if border_color is None:
+def draw_circle(x, y, diameter, color):
+    """Zeichnet einen gefüllten Kreis ohne Umrandung."""
+
+    py5.no_stroke()
+    py5.fill(color)
+    py5.circle(x, y, diameter)
+
+
+def draw_box(x, y, w, h, color, outline=None, radius=6):
+    """Zeichnet ein Rechteck mit optionaler Umrandung."""
+
+    py5.fill(color)
+
+    if outline is None:
         py5.no_stroke()
     else:
-        py5.stroke(*border_color)
-        py5.stroke_weight(border_weight)
-    py5.circle(x, y, diameter)
-    py5.pop_style()
+        py5.stroke(outline)
+        py5.stroke_weight(1)
+
+    py5.rect(x, y, w, h, radius)
 
 
-def draw_section_title(text, bounds):
-    x, y, width, height = bounds
-    draw_label(text, x + PADDING, y + 25, FONT_SECTION, COLOR_HEADER, bold=True)
+def draw_panel(bounds, title=None):
+    """Zeichnet einen einheitlichen Darstellungsbereich."""
+
+    x, y, w, h = bounds
+
+    draw_box(
+        x, y, w, h,
+        WHITE, BORDER, PANEL_RADIUS
+    )
+
+    if title is not None:
+        draw_text(
+            title,
+            x + PADDING,
+            y + 28,
+            HEADING_SIZE,
+            bold=True
+        )
 
 
-def draw_button(label, bounds):
-    """Zeichnet eine momentan deaktivierte Schaltfläche."""
-    x, y, width, height = bounds
-    draw_box(bounds, COLOR_DISABLED, COLOR_BORDER)
-    draw_label(label, x + width / 2, y + height / 2,
-               FONT_BUTTON, COLOR_DISABLED_TEXT, bold=True, align=py5.CENTER)
+def draw_button(x, y, w, h, label):
+    """Zeichnet eine noch inaktive Schaltfläche."""
+
+    draw_box(x, y, w, h, INACTIVE_BACKGROUND)
+
+    draw_text(
+        label,
+        x + w / 2,
+        y + h / 2 + 6,
+        TEXT_SIZE,
+        INACTIVE_TEXT,
+        align=py5.CENTER
+    )
 
 
-# Umrechnung physikalischer Grössen in Bildschirmkoordinaten
+def format_value(value):
+    """Formatiert einen Messwert mit einer Nachkommastelle."""
 
-def track_to_x(distance_m):
-    fraction = distance_m / TRACK_LENGTH
-    return TRACK_START_X + fraction * (TRACK_END_X - TRACK_START_X)
-
-
-def diagram_to_xy(time_s, distance_m):
-    x = PLOT_LEFT + time_s / SIMULATION_DURATION * (PLOT_RIGHT - PLOT_LEFT)
-    y = PLOT_BOTTOM - distance_m / TRACK_LENGTH * (PLOT_BOTTOM - PLOT_TOP)
-    return x, y
+    return f"{value:.1f}".replace(".", ",")
 
 
-# Grafische Bereiche
+# ============================================================
+# 4. Umrechnung physikalischer Werte in Pixelkoordinaten
+# ============================================================
+
+def track_x(position):
+    """Berechnet die horizontale Position auf der Strecke."""
+
+    return TRACK_X1 + (
+        position / MAX_DISTANCE
+    ) * (TRACK_X2 - TRACK_X1)
+
+
+def plot_x(time):
+    """Berechnet die horizontale Diagrammposition."""
+
+    return PLOT_X1 + (
+        time / MAX_TIME
+    ) * (PLOT_X2 - PLOT_X1)
+
+
+def plot_y(distance):
+    """Berechnet die vertikale Diagrammposition."""
+
+    return PLOT_Y2 - (
+        distance / MAX_DISTANCE
+    ) * (PLOT_Y2 - PLOT_Y1)
+
+
+# ============================================================
+# 5. Kopfbereich
+# ============================================================
 
 def draw_header():
-    draw_box(HEADER_PANEL, COLOR_HEADER, radius=0)
-    draw_label("BewegungsLabor", MARGIN, 25, FONT_TITLE, COLOR_TEXT_LIGHT, bold=True)
-    draw_label("Drei Bewegungsarten im Weg-Zeit-Diagramm", MARGIN, 53,
-               FONT_SUBTITLE, COLOR_HEADER_SUBTITLE)
-    draw_label("NATUR UND TECHNIK", WINDOW_WIDTH - MARGIN, 25,
-               FONT_LABEL, COLOR_TEXT_LIGHT, bold=True, align=py5.RIGHT)
-    draw_label("Layoutentwurf · Bedienung inaktiv", WINDOW_WIDTH - MARGIN, 51,
-               FONT_SMALL, COLOR_HEADER_SUBTITLE, align=py5.RIGHT)
+    """Zeichnet Titel, Untertitel und Entwicklungsstatus."""
+
+    draw_text(
+        "BewegungsLabor",
+        MARGIN, 46,
+        TITLE_SIZE,
+        bold=True
+    )
+
+    draw_text(
+        "Drei Bewegungsarten im Weg-Zeit-Diagramm",
+        MARGIN, 73,
+        SUBTITLE_SIZE,
+        TEXT_SECONDARY
+    )
+
+    draw_text(
+        "Natur und Technik | 7. Schuljahr",
+        WINDOW_WIDTH - MARGIN, 43,
+        TEXT_SIZE,
+        TEXT_SECONDARY,
+        align=py5.RIGHT
+    )
+
+    draw_text(
+        "Layoutvorschau - Bedienung noch inaktiv",
+        WINDOW_WIDTH - MARGIN, 73,
+        SMALL_SIZE,
+        INACTIVE_TEXT,
+        align=py5.RIGHT
+    )
 
 
-def draw_track():
-    """Zeichnet die Strecke und ein statisches Objekt am Start."""
-    draw_panel(TRACK_PANEL)
-    draw_section_title("Bewegungsstrecke", TRACK_PANEL)
-    draw_label(f"Gesamtstrecke: {TRACK_LENGTH:g} m",
-               TRACK_PANEL[0] + TRACK_PANEL[2] - PADDING, TRACK_PANEL[1] + 25,
-               FONT_SMALL, COLOR_TEXT_SECONDARY, align=py5.RIGHT)
-    draw_line(TRACK_START_X, TRACK_Y, TRACK_END_X, TRACK_Y, COLOR_TRACK, 8)
-    for distance_m in range(0, int(TRACK_LENGTH) + 1, DISTANCE_TICK_STEP):
-        x = track_to_x(distance_m)
-        draw_line(x, TRACK_Y + 14, x, TRACK_Y + 22, COLOR_AXIS, 2)
-        draw_label(f"{distance_m} m", x, TRACK_Y + 37, FONT_LABEL, align=py5.CENTER)
-    draw_label("Start", TRACK_START_X, TRACK_Y - 30, FONT_SMALL, bold=True, align=py5.CENTER)
-    draw_label("Ziel", TRACK_END_X, TRACK_Y - 30, FONT_SMALL, bold=True, align=py5.CENTER)
-    draw_circle(track_to_x(0), TRACK_Y, OBJECT_DIAMETER,
-                MOTION_COLORS["uniform"], COLOR_PANEL, 3)
+# ============================================================
+# 6. Bewegungsstrecke
+# ============================================================
+
+def draw_track(motion_key, position, total_distance):
+    """Zeichnet Strecke, Zielmarkierung und Bewegungsobjekt."""
+
+    x, y, w, h = TRACK_PANEL
+    color = MOTION_COLORS[motion_key]
+
+    draw_panel(TRACK_PANEL, "Bewegungsstrecke")
+
+    draw_text(
+        f"Gesamtweg: {total_distance:g} m",
+        x + w - PADDING,
+        y + 28,
+        TEXT_SIZE,
+        TEXT_SECONDARY,
+        align=py5.RIGHT
+    )
+
+    # Horizontale Strecke
+    draw_box(
+        TRACK_X1,
+        TRACK_Y - 4,
+        TRACK_X2 - TRACK_X1,
+        8,
+        BORDER
+    )
+
+    # Streckenmarkierungen alle zehn Meter
+    for distance in range(0, MAX_DISTANCE + 1, 10):
+
+        px = track_x(distance)
+
+        if distance % 20 == 0:
+            tick_height = 12
+        else:
+            tick_height = 6
+
+        draw_line(
+            px, TRACK_Y + 4,
+            px, TRACK_Y + 4 + tick_height,
+            AXIS
+        )
+
+        if distance % 20 == 0:
+            draw_text(
+                f"{distance} m",
+                px, TRACK_Y + 34,
+                SMALL_SIZE,
+                TEXT_SECONDARY,
+                align=py5.CENTER
+            )
+
+    # Variabler Zielpunkt
+    goal_x = track_x(total_distance)
+
+    draw_line(
+        goal_x, TRACK_Y - 30,
+        goal_x, TRACK_Y + 8,
+        AXIS, 2
+    )
+
+    draw_text(
+        "Ziel",
+        goal_x, TRACK_Y - 39,
+        SMALL_SIZE,
+        AXIS,
+        bold=True,
+        align=py5.CENTER
+    )
+
+    # Bewegungsobjekt
+    draw_circle(
+        track_x(position),
+        TRACK_Y - 17,
+        26,
+        color
+    )
 
 
-def draw_diagram():
-    """Zeichnet ein leeres Weg-Zeit-Diagramm mit fester Skalierung."""
-    draw_panel(DIAGRAM_PANEL)
-    draw_section_title("Weg-Zeit-Diagramm", DIAGRAM_PANEL)
-    draw_label(f"0–{SIMULATION_DURATION:g} s · 0–{TRACK_LENGTH:g} m",
-               DIAGRAM_PANEL[0] + DIAGRAM_PANEL[2] - PADDING, DIAGRAM_PANEL[1] + 25,
-               FONT_SMALL, COLOR_TEXT_SECONDARY, align=py5.RIGHT)
+# ============================================================
+# 7. Weg-Zeit-Diagramm
+# ============================================================
 
-    for time_s in range(0, int(SIMULATION_DURATION) + 1, TIME_TICK_STEP):
-        x, _ = diagram_to_xy(time_s, 0)
-        draw_line(x, PLOT_TOP, x, PLOT_BOTTOM, COLOR_GRID)
-        draw_label(str(time_s), x, PLOT_BOTTOM + 18, FONT_SMALL, align=py5.CENTER)
-    for distance_m in range(0, int(TRACK_LENGTH) + 1, DISTANCE_TICK_STEP):
-        _, y = diagram_to_xy(0, distance_m)
-        draw_line(PLOT_LEFT, y, PLOT_RIGHT, y, COLOR_GRID)
-        draw_label(str(distance_m), PLOT_LEFT - 13, y, FONT_SMALL, align=py5.RIGHT)
+def draw_diagram(motion_key):
+    """Zeichnet das statische Diagramm mit Achsen und Raster."""
 
-    # Achsen und Pfeilspitzen
-    draw_line(PLOT_LEFT, PLOT_TOP - 8, PLOT_LEFT, PLOT_BOTTOM, COLOR_AXIS, 2)
-    draw_line(PLOT_LEFT, PLOT_BOTTOM, PLOT_RIGHT + 8, PLOT_BOTTOM, COLOR_AXIS, 2)
-    draw_line(PLOT_LEFT - 4, PLOT_TOP, PLOT_LEFT, PLOT_TOP - 8, COLOR_AXIS, 2)
-    draw_line(PLOT_LEFT + 4, PLOT_TOP, PLOT_LEFT, PLOT_TOP - 8, COLOR_AXIS, 2)
-    draw_line(PLOT_RIGHT, PLOT_BOTTOM - 4, PLOT_RIGHT + 8, PLOT_BOTTOM, COLOR_AXIS, 2)
-    draw_line(PLOT_RIGHT, PLOT_BOTTOM + 4, PLOT_RIGHT + 8, PLOT_BOTTOM, COLOR_AXIS, 2)
-    draw_label("Weg s (m)", DIAGRAM_PANEL[0] + PADDING, PLOT_TOP - 17, FONT_LABEL, bold=True)
-    draw_label("Zeit t (s)", (PLOT_LEFT + PLOT_RIGHT) / 2, PLOT_BOTTOM + 44,
-               FONT_LABEL, bold=True, align=py5.CENTER)
+    x, y, w, h = DIAGRAM_PANEL
 
-    center_x = (PLOT_LEFT + PLOT_RIGHT) / 2
-    center_y = (PLOT_TOP + PLOT_BOTTOM) / 2
-    draw_label("Hier entsteht das Weg-Zeit-Diagramm.", center_x, center_y - 12,
-               19, COLOR_TEXT_SECONDARY, align=py5.CENTER)
-    draw_label("Noch kein Bewegungsversuch durchgeführt.", center_x, center_y + 14,
-               FONT_SMALL, COLOR_TEXT_SECONDARY, align=py5.CENTER)
+    draw_panel(DIAGRAM_PANEL, "Diagramm")
+
+    # Vorbereitete Diagrammumschaltung
+    tab_x = x + w - 316
+
+    draw_box(
+        tab_x, y + 12, 132, 32,
+        "#DBEAFE", "#93C5FD"
+    )
+
+    draw_text(
+        "Weg - Zeit",
+        tab_x + 66, y + 33,
+        SMALL_SIZE,
+        MOTION_COLORS["uniform"],
+        bold=True,
+        align=py5.CENTER
+    )
+
+    draw_button(
+        tab_x + 140, y + 12,
+        160, 32,
+        "Geschw. - Zeit"
+    )
+
+    # Horizontale Rasterlinien und Wegskala
+    for distance in range(0, MAX_DISTANCE + 1, 20):
+
+        py = plot_y(distance)
+
+        draw_line(
+            PLOT_X1, py,
+            PLOT_X2, py,
+            GRID
+        )
+
+        draw_text(
+            distance,
+            PLOT_X1 - 12, py + 5,
+            SMALL_SIZE,
+            TEXT_SECONDARY,
+            align=py5.RIGHT
+        )
+
+    # Vertikale Rasterlinien und Zeitskala
+    for time in range(0, MAX_TIME + 1):
+
+        px = plot_x(time)
+
+        draw_line(
+            px, PLOT_Y1,
+            px, PLOT_Y2,
+            GRID
+        )
+
+        draw_text(
+            time,
+            px, PLOT_Y2 + 21,
+            SMALL_SIZE,
+            TEXT_SECONDARY,
+            align=py5.CENTER
+        )
+
+    # Koordinatenachsen
+    draw_line(
+        PLOT_X1, PLOT_Y1,
+        PLOT_X1, PLOT_Y2,
+        AXIS, 2
+    )
+
+    draw_line(
+        PLOT_X1, PLOT_Y2,
+        PLOT_X2, PLOT_Y2,
+        AXIS, 2
+    )
+
+    # Achsenbeschriftungen
+    draw_text(
+        "Weg s (m)",
+        PLOT_X1, PLOT_Y1 - 12,
+        TEXT_SIZE,
+        AXIS
+    )
+
+    draw_text(
+        "Zeit t (s)",
+        PLOT_X2, PLOT_Y2 + 40,
+        TEXT_SIZE,
+        AXIS,
+        align=py5.RIGHT
+    )
+
+    # Startpunkt des späteren Graphen
+    draw_circle(
+        plot_x(0),
+        plot_y(0),
+        9,
+        MOTION_COLORS[motion_key]
+    )
 
 
-def draw_motion_selection():
-    draw_panel(SELECTION_PANEL)
-    draw_section_title("1 · Bewegungsart", SELECTION_PANEL)
-    for motion_key, bounds in MOTION_BUTTONS.items():
-        x, y, width, height = bounds
+# ============================================================
+# 8. Auswahl der Bewegungsart
+# ============================================================
+
+def draw_motion_selection(selected_motion):
+    """Zeichnet die drei vorbereiteten Auswahlfelder."""
+
+    x, y, w, h = SELECTION_PANEL
+
+    draw_panel(SELECTION_PANEL, "Bewegungsart")
+
+    for index, motion_key in enumerate(MOTION_LABELS):
+
+        row_x = x + PADDING
+        row_y = y + 36 + index * 35
+        row_w = w - 2 * PADDING
+
         color = MOTION_COLORS[motion_key]
-        selected = motion_key == "uniform"  # Nur statische Vorauswahl
-        background = COLOR_SELECTED if selected else COLOR_PANEL
-        border = color if selected else COLOR_BORDER
-        draw_box(bounds, background, border)
-        draw_circle(x + 19, y + height / 2, 14, color)
-        draw_label(MOTION_LABELS[motion_key], x + 36, y + height / 2, FONT_LABEL,
-                   COLOR_HEADER if selected else COLOR_TEXT, bold=selected)
-        radio_x = x + width - 19
-        radio_y = y + height / 2
-        draw_circle(radio_x, radio_y, 16, background, border, 1.5)
-        if selected:
-            draw_circle(radio_x, radio_y, 8, color)
+        selected = motion_key == selected_motion
 
+        if selected:
+            background = MOTION_BACKGROUNDS[motion_key]
+            outline = color
+        else:
+            background = NEUTRAL_BACKGROUND
+            outline = BORDER
+
+        draw_box(
+            row_x, row_y, row_w, 30,
+            background, outline
+        )
+
+        draw_circle(
+            row_x + 14,
+            row_y + 15,
+            10,
+            color
+        )
+
+        draw_text(
+            MOTION_LABELS[motion_key],
+            row_x + 28,
+            row_y + 21,
+            TEXT_SIZE,
+            TEXT_PRIMARY,
+            bold=selected
+        )
+
+
+# ============================================================
+# 9. Versuchseinstellungen
+# ============================================================
+
+def draw_slider(x, y, w, label, value,
+                minimum, maximum, unit):
+    """Zeichnet einen noch inaktiven Schieberegler."""
+
+    draw_text(
+        label,
+        x, y,
+        SMALL_SIZE,
+        TEXT_SECONDARY
+    )
+
+    draw_text(
+        f"{value:g} {unit}",
+        x + w, y,
+        TEXT_SIZE,
+        TEXT_PRIMARY,
+        bold=True,
+        align=py5.RIGHT
+    )
+
+    # Position des Reglerknopfs
+    slider_x1 = x + 10
+    slider_x2 = x + w - 10
+    slider_y = y + 15
+
+    fraction = (value - minimum) / (maximum - minimum)
+
+    handle_x = slider_x1 + fraction * (
+        slider_x2 - slider_x1
+    )
+
+    draw_box(
+        slider_x1, slider_y - 2,
+        slider_x2 - slider_x1, 4,
+        BORDER
+    )
+
+    draw_line(
+        slider_x1, slider_y,
+        handle_x, slider_y,
+        INACTIVE_TEXT, 4
+    )
+
+    draw_circle(
+        handle_x, slider_y,
+        14,
+        INACTIVE_TEXT
+    )
+
+    draw_text(
+        minimum,
+        slider_x1, y + 31,
+        12,
+        TEXT_SECONDARY,
+        align=py5.CENTER
+    )
+
+    draw_text(
+        maximum,
+        slider_x2, y + 31,
+        12,
+        TEXT_SECONDARY,
+        align=py5.CENTER
+    )
+
+
+def draw_settings(average_speed, duration):
+    """Zeichnet die beiden Versuchseinstellungen."""
+
+    x, y, w, h = SETTINGS_PANEL
+
+    draw_panel(SETTINGS_PANEL, "Versuchseinstellungen")
+
+    slider_x = x + PADDING
+    slider_w = w - 2 * PADDING
+
+    draw_slider(
+        slider_x, y + 46, slider_w,
+        "Durchschnittsgeschwindigkeit",
+        average_speed,
+        MIN_SPEED, MAX_SPEED,
+        "m/s"
+    )
+
+    draw_slider(
+        slider_x, y + 92, slider_w,
+        "Versuchsdauer",
+        duration,
+        MIN_DURATION, MAX_DURATION,
+        "s"
+    )
+
+
+# ============================================================
+# 10. Simulationssteuerung
+# ============================================================
 
 def draw_controls():
-    draw_panel(CONTROLS_PANEL)
-    draw_section_title("2 · Simulation", CONTROLS_PANEL)
-    draw_button("Start", START_BUTTON)
-    draw_button("Reset", RESET_BUTTON)
+    """Zeichnet die vorbereiteten Steuerungsschaltflächen."""
+
+    x, y, w, h = CONTROLS_PANEL
+
+    draw_panel(CONTROLS_PANEL, "Steuerung")
+
+    button_gap = 8
+    button_width = (
+        w - 2 * PADDING - button_gap
+    ) / 2
+
+    draw_button(
+        x + PADDING, y + 36,
+        button_width, 34,
+        "Start"
+    )
+
+    draw_button(
+        x + PADDING + button_width + button_gap,
+        y + 36,
+        button_width, 34,
+        "Reset"
+    )
 
 
-def draw_measurements():
-    draw_panel(MEASUREMENTS_PANEL)
-    draw_section_title("Live-Messwerte", MEASUREMENTS_PANEL)
-    measurements = [("Zeit", "s"), ("Weg", "m"), ("Geschw.", "m/s")]
-    tile_gap = 8
-    tile_width = (MEASUREMENTS_PANEL[2] - 2 * BUTTON_INSET - 2 * tile_gap) / 3
-    tile_height = 70
-    tile_y = MEASUREMENTS_PANEL[1] + 45
-    for index, (label, unit) in enumerate(measurements):
-        tile_x = MEASUREMENTS_PANEL[0] + BUTTON_INSET + index * (tile_width + tile_gap)
-        center_x = tile_x + tile_width / 2
-        draw_box((tile_x, tile_y, tile_width, tile_height), COLOR_MEASUREMENT)
-        draw_label(label, center_x, tile_y + 13, FONT_SMALL, align=py5.CENTER)
-        draw_label("–", center_x, tile_y + 36, FONT_VALUE, COLOR_HEADER,
-                   bold=True, align=py5.CENTER)
-        draw_label(unit, center_x, tile_y + 57, FONT_SMALL,
-                   COLOR_TEXT_SECONDARY, align=py5.CENTER)
+# ============================================================
+# 11. Aktuelle Messwerte
+# ============================================================
 
+def draw_measurements(elapsed, position, speed):
+    """Zeichnet Zeit, Weg und momentane Geschwindigkeit."""
+
+    x, y, w, h = MEASUREMENTS_PANEL
+
+    draw_panel(MEASUREMENTS_PANEL, "Aktuelle Messwerte")
+
+    measurements = [
+        ("Zeit t", elapsed, "s"),
+        ("Weg s", position, "m"),
+        ("Geschw. v", speed, "m/s")
+    ]
+
+    column_width = (w - 2 * PADDING) / 3
+
+    for index, measurement in enumerate(measurements):
+
+        label, value, unit = measurement
+
+        center_x = (
+            x + PADDING
+            + column_width * (index + 0.5)
+        )
+
+        draw_text(
+            label,
+            center_x, y + 49,
+            SMALL_SIZE,
+            TEXT_SECONDARY,
+            align=py5.CENTER
+        )
+
+        draw_text(
+            f"{format_value(value)} {unit}",
+            center_x, y + 76,
+            VALUE_SIZE - 2,
+            TEXT_PRIMARY,
+            bold=True,
+            align=py5.CENTER
+        )
+
+        if index < 2:
+
+            separator_x = (
+                x + PADDING
+                + column_width * (index + 1)
+            )
+
+            draw_line(
+                separator_x, y + 39,
+                separator_x, y + 79,
+                GRID
+            )
+
+
+# ============================================================
+# 12. Vergleichsmodus
+# ============================================================
 
 def draw_comparison():
+    """Zeichnet den vorbereiteten Vergleichsbereich."""
+
+    x, y, w, h = COMPARISON_PANEL
+
     draw_panel(COMPARISON_PANEL)
-    x, y, width, height = COMPARISON_PANEL
-    draw_label("3 · Vergleich", x + PADDING, y + 21, 19, COLOR_HEADER, bold=True)
-    draw_label("0/3 Versuche", x + width - PADDING, y + 21,
-               FONT_SMALL, COLOR_TEXT_SECONDARY, align=py5.RIGHT)
-    draw_button("Bewegungen vergleichen", COMPARE_BUTTON)
+
+    draw_button(
+        x + PADDING, y + 10,
+        245, 36,
+        "Graphen vergleichen"
+    )
+
+    draw_text(
+        "0 / 3",
+        x + w - PADDING,
+        y + 34,
+        TEXT_SIZE,
+        TEXT_SECONDARY,
+        align=py5.RIGHT
+    )
 
 
-def draw_layout():
+# ============================================================
+# 13. Gesamte Benutzeroberfläche
+# ============================================================
+
+def draw_layout(motion_key, average_speed, duration,
+                elapsed, position, speed, total_distance):
     """Zeichnet die vollständige Benutzeroberfläche."""
-    py5.background(*COLOR_BACKGROUND)
+
+    py5.background(BACKGROUND)
+
     draw_header()
-    draw_track()
-    draw_diagram()
-    draw_motion_selection()
+
+    draw_track(
+        motion_key,
+        position,
+        total_distance
+    )
+
+    draw_diagram(motion_key)
+
+    draw_motion_selection(motion_key)
+
+    draw_settings(average_speed, duration)
+
     draw_controls()
-    draw_measurements()
+
+    draw_measurements(elapsed, position, speed)
+
     draw_comparison()
+

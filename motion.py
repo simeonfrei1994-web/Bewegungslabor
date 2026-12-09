@@ -5,6 +5,8 @@ Enthält die Bewegungsparameter und die physikalischen
 Berechnungen der Simulation.
 """
 
+from math import isfinite
+
 # Gemeinsame Simulationsparameter (SI-Einheiten)
 SIMULATION_DURATION = 10.0  # Sekunden
 TRACK_LENGTH = 50.0         # Meter
@@ -62,3 +64,39 @@ def velocity(t, v0, a):
     t = effective_time(t, v0, a)
 
     return max(0.0, v0 + a * t)
+
+
+
+def create_motions(average_speed, duration):
+    """Erzeugt drei Bewegungsarten mit gleichem Gesamtweg."""
+
+    if not isfinite(average_speed) or average_speed <= 0:
+        raise ValueError(
+            "Die Durchschnittsgeschwindigkeit muss positiv und endlich sein."
+        )
+
+    if not isfinite(duration) or duration <= 0:
+        raise ValueError(
+            "Die Versuchsdauer muss positiv und endlich sein."
+        )
+
+    # Gemeinsamer Betrag der Beschleunigung
+    acceleration = 2 * average_speed / duration
+
+    return {
+        "uniform": {
+            "name": MOTIONS["uniform"]["name"],
+            "v0": average_speed,
+            "a": 0.0
+        },
+        "accelerated": {
+            "name": MOTIONS["accelerated"]["name"],
+            "v0": 0.0,
+            "a": acceleration
+        },
+        "decelerated": {
+            "name": MOTIONS["decelerated"]["name"],
+            "v0": 2 * average_speed,
+            "a": -acceleration
+        }
+    }
