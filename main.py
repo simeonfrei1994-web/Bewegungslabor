@@ -25,6 +25,7 @@ GRAPH_SAMPLES_PER_SECOND = 20
 
 # Simulationszustand
 
+simulation_state = "idle"
 elapsed_time = 0.0
 start_time = None
 
@@ -43,22 +44,47 @@ def setup():
     py5.frame_rate(30)
 
 
-# Zeitmessung
+# Zeitmessung und Simulationssteuerung
 
 def update_simulation_time():
-    """Aktualisiert die Simulationszeit bis zum Versuchsende."""
-    global elapsed_time, start_time
+    """Aktualisiert die Zeit nur während eines laufenden Versuchs."""
+    global elapsed_time, start_time, simulation_state
 
-    if elapsed_time >= duration:
+    if simulation_state != "running":
         return
 
-    current_time = monotonic()
+    elapsed_time = min(monotonic() - start_time, duration)
 
-    # Vorläufiger automatischer Start beim ersten Bild
-    if start_time is None:
-        start_time = current_time
+    if elapsed_time >= duration:
+        simulation_state = "finished"
+        start_time = None
 
-    elapsed_time = min(current_time - start_time, duration)
+
+def toggle_simulation():
+    """Startet, pausiert oder setzt den aktuellen Versuch fort."""
+    global simulation_state, start_time
+
+    if simulation_state == "idle" or simulation_state == "paused":
+        start_time = monotonic() - elapsed_time
+        simulation_state = "running"
+
+    elif simulation_state == "running":
+        update_simulation_time()
+
+        # Das reguläre Versuchsende hat Vorrang vor der Pause.
+        if simulation_state == "running":
+            simulation_state = "paused"
+            start_time = None
+
+
+def reset_simulation():
+    """Setzt den aktuellen Versuch zurück, nicht seine Einstellungen."""
+    global elapsed_time, start_time, simulation_state
+
+    elapsed_time = 0.0
+    start_time = None
+    simulation_state = "idle"
+
 
 
 # Graphpunktberechnung
@@ -125,8 +151,38 @@ def draw():
         position,
         speed,
         total_distance,
-        graph_points
+        graph_points,
+        simulation_state
     )
+
+# Mausinteraktion
+
+def point_in_bounds(mouse_x, mouse_y, bounds):
+    """Prüft, ob ein Punkt innerhalb eines Rechtecks liegt."""
+    x, y, w, h = bounds
+
+    return (
+        x <= mouse_x < x + w
+        and y <= mouse_y < y + h
+    )
+
+
+def mouse_pressed():
+    """Verarbeitet Mausklicks auf die Simulationssteuerung."""
+
+    if py5.mouse_button != py5.LEFT:
+        return
+
+    mouse_x = py5.mouse_x
+    mouse_y = py5.mouse_y
+
+    if point_in_bounds(mouse_x, mouse_y, vis.PRIMARY_BUTTON):
+        if simulation_state != "finished":
+            toggle_simulation()
+
+    elif point_in_bounds(mouse_x, mouse_y, vis.RESET_BUTTON):
+        if simulation_state != "idle":
+            reset_simulation()
 
 
 

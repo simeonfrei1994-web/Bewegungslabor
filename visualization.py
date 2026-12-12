@@ -30,6 +30,25 @@ CONTROLS_PANEL = (RIGHT_X, 400, RIGHT_WIDTH, 82)
 MEASUREMENTS_PANEL = (RIGHT_X, 494, RIGHT_WIDTH, 94)
 COMPARISON_PANEL = (RIGHT_X, 600, RIGHT_WIDTH, 56)
 
+# Schaltflächen der Simulationssteuerung: x, y, Breite, Höhe
+CONTROL_BUTTON_GAP = 8
+CONTROL_BUTTON_WIDTH = (
+    CONTROLS_PANEL[2] - 2 * PADDING - CONTROL_BUTTON_GAP
+) / 2
+
+PRIMARY_BUTTON = (
+    CONTROLS_PANEL[0] + PADDING,
+    CONTROLS_PANEL[1] + 36,
+    CONTROL_BUTTON_WIDTH, 34
+)
+
+RESET_BUTTON = (
+    PRIMARY_BUTTON[0] + CONTROL_BUTTON_WIDTH + CONTROL_BUTTON_GAP,
+    PRIMARY_BUTTON[1],
+    CONTROL_BUTTON_WIDTH, 34
+)
+
+
 # Bewegungsstrecke
 TRACK_X1 = MARGIN + 64
 TRACK_X2 = MARGIN + LEFT_WIDTH - 32
@@ -183,19 +202,36 @@ def draw_panel(bounds, title=None):
         )
 
 
-def draw_button(x, y, w, h, label):
-    """Zeichnet eine noch inaktive Schaltfläche."""
+def draw_button(x, y, w, h, label, enabled=False, primary=False):
+    """Zeichnet eine aktive oder inaktive Schaltfläche."""
 
-    draw_box(x, y, w, h, INACTIVE_BACKGROUND)
+    if not enabled:
+        background = INACTIVE_BACKGROUND
+        text_color = INACTIVE_TEXT
+        outline = None
+
+    elif primary:
+        background = TEXT_PRIMARY
+        text_color = WHITE
+        outline = None
+
+    else:
+        background = WHITE
+        text_color = TEXT_PRIMARY
+        outline = BORDER
+
+    draw_box(x, y, w, h, background, outline)
 
     draw_text(
         label,
         x + w / 2,
         y + h / 2 + 6,
         TEXT_SIZE,
-        INACTIVE_TEXT,
+        text_color,
+        bold=enabled,
         align=py5.CENTER
     )
+
 
 
 def format_value(value):
@@ -236,8 +272,15 @@ def plot_y(distance):
 # 5. Kopfbereich
 # ============================================================
 
-def draw_header():
-    """Zeichnet Titel, Untertitel und Entwicklungsstatus."""
+def draw_header(simulation_state):
+    """Zeichnet Titel, Untertitel und Simulationsstatus."""
+
+    status_labels = {
+        "idle": "Bereit",
+        "running": "Versuch läuft",
+        "paused": "Pausiert",
+        "finished": "Versuch abgeschlossen"
+    }
 
     draw_text(
         "BewegungsLabor",
@@ -262,12 +305,14 @@ def draw_header():
     )
 
     draw_text(
-        "Animation und Graph aktiv - Bedienung noch inaktiv",
+        f"Status: {status_labels[simulation_state]}",
         WINDOW_WIDTH - MARGIN, 73,
-        SMALL_SIZE,
-        INACTIVE_TEXT,
+        TEXT_SIZE,
+        TEXT_PRIMARY,
+        bold=True,
         align=py5.RIGHT
     )
+
 
 
 # ============================================================
@@ -637,30 +682,31 @@ def draw_settings(average_speed, duration):
 # 10. Simulationssteuerung
 # ============================================================
 
-def draw_controls():
-    """Zeichnet die vorbereiteten Steuerungsschaltflächen."""
-
-    x, y, w, h = CONTROLS_PANEL
+def draw_controls(simulation_state):
+    """Zeichnet die Steuerung passend zum Simulationszustand."""
 
     draw_panel(CONTROLS_PANEL, "Steuerung")
 
-    button_gap = 8
-    button_width = (
-        w - 2 * PADDING - button_gap
-    ) / 2
+    primary_labels = {
+        "idle": "Start",
+        "running": "Pause",
+        "paused": "Weiter",
+        "finished": "Beendet"
+    }
 
     draw_button(
-        x + PADDING, y + 36,
-        button_width, 34,
-        "Start"
+        *PRIMARY_BUTTON,
+        primary_labels[simulation_state],
+        enabled=simulation_state != "finished",
+        primary=True
     )
 
     draw_button(
-        x + PADDING + button_width + button_gap,
-        y + 36,
-        button_width, 34,
-        "Reset"
+        *RESET_BUTTON,
+        "Reset",
+        enabled=simulation_state != "idle"
     )
+
 
 
 # ============================================================
@@ -756,12 +802,12 @@ def draw_comparison():
 
 def draw_layout(motion_key, average_speed, duration,
                 elapsed, position, speed, total_distance,
-                graph_points):
+                graph_points, simulation_state):
     """Zeichnet die vollständige Benutzeroberfläche."""
 
     py5.background(BACKGROUND)
 
-    draw_header()
+    draw_header(simulation_state)
 
     draw_track(
         motion_key,
@@ -775,7 +821,7 @@ def draw_layout(motion_key, average_speed, duration,
 
     draw_settings(average_speed, duration)
 
-    draw_controls()
+    draw_controls(simulation_state)
 
     draw_measurements(elapsed, position, speed)
 

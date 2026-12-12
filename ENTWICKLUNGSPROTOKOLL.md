@@ -1337,22 +1337,238 @@ Implement synchronized distance-time graph
 Technische Implementierung und Funktionskontrollen:
 abgeschlossen.
 
-Dokumentation, abschliessender Git-Commit, GitHub-Push
-und Repository-Kontrolle erfolgen in Schritt 5.5.
-
-Die erfolgreiche Versionierung wird nach ihrer
-tatsächlichen Durchführung bestätigt.
+Nachtrag vom 12.12.2026: Git-Commit, GitHub-Push und
+Repository-Kontrolle wurden gemäss dem Übergabeprompt zu Schritt 6
+vollständig erfolgreich bestätigt (9/9 Kontrollpunkte).
+Commit-Nachricht: `Implement synchronized distance-time graph`.
+Die konkrete Commit-ID wurde nicht übermittelt.
+Status: abgeschlossen.
 
 ---
 
+
+# Schritt 6 – Interaktive Simulationssteuerung
+
+## Entwicklungsziel
+
+Eine robuste, selbsterklärende Steuerung mit bewusst ausgelöstem
+Start, Pause, Weiter, Reset und automatischem Versuchsende entwickeln.
+Bewegungsobjekt, Weg-Zeit-Graph und Messwerte verwenden weiterhin
+dieselbe Simulationszeit.
+
+Planbudget: 60 Minuten (keine tatsächlich erfasste Arbeitszeit).
+
+Betroffene Dateien: main.py und visualization.py.
+motion.py und test_motion.py bleiben unverändert.
+
+## 6.1 – Zustands- und Zeitsteuerung
+
+Neu: zentrale Variable `simulation_state` mit vier Zuständen.
+Der bisherige automatische Start wurde entfernt. `elapsed_time` und
+`start_time` bleiben die einzigen Zeitvariablen der Steuerung.
+
+| Zustand | Primäre Aktion | Folgezustand | Reset |
+|---|---|---|---|
+| idle | Start | running | inaktiv |
+| running | Pause | paused (bzw. finished bei erreichtem Ende) | idle |
+| paused | Weiter | running | idle |
+| finished | keine | finished | idle |
+
+Zusätzlich erfolgt running → finished automatisch beim Erreichen
+der Versuchsdauer.
+
+Angepasste Funktion: `update_simulation_time()`.
+Sie aktualisiert die Zeit ausschliesslich in running, begrenzt sie
+mit `min(monotonic() - start_time, duration)` auf die Versuchsdauer
+und setzt beim Ende den Zustand finished sowie start_time = None.
+
+Neue Funktion: `toggle_simulation()`.
+Beim Start oder Fortsetzen wird `start_time = monotonic() - elapsed_time`
+gesetzt. Beim Pausieren wird zuerst die Zeit aktualisiert; der Zustand
+paused wird nur gesetzt, wenn der Versuch noch running ist. Dadurch
+hat das reguläre Versuchsende Vorrang. Während der Pause bleibt
+elapsed_time konstant und start_time ist None.
+
+Neue Funktion: `reset_simulation()`.
+Setzt elapsed_time auf 0.0, start_time auf None und simulation_state
+auf idle. Bewegungsart, Durchschnittsgeschwindigkeit und Dauer bleiben
+erhalten. Die Funktion verändert keine künftigen Vergleichsdaten.
+Die Anfangsgeschwindigkeit wird weiterhin aus dem Modell berechnet;
+bei einer verzögerten Bewegung ist sie nicht null.
+
+## 6.2 – Grafische Simulationssteuerung
+
+Neue Layoutkonstanten in visualization.py:
+
+- CONTROL_BUTTON_GAP und CONTROL_BUTTON_WIDTH
+- PRIMARY_BUTTON und RESET_BUTTON (Tupel: x, y, Breite, Höhe)
+
+Die Positionen und Grössen der bisherigen Schaltflächen bleiben
+unverändert. Dieselben Rechtecke dienen der Darstellung und später
+der Trefferprüfung, ohne doppelte Koordinatendefinition.
+
+Angepasste Funktionen:
+
+- `draw_button(x, y, w, h, label, enabled=False, primary=False)`:
+  aktive primäre Schaltfläche dunkel mit weisser Schrift; aktive
+  sekundäre Schaltfläche weiss mit Umrandung; inaktive Schaltflächen
+  grau. Bestehende Aufrufe ohne Zusatzargumente bleiben inaktiv.
+- `draw_header(simulation_state)`: Status Bereit, Versuch läuft,
+  Pausiert oder Versuch abgeschlossen.
+- `draw_controls(simulation_state)`: Beschriftung Start, Pause,
+  Weiter oder Beendet. Die primäre Schaltfläche ist in finished
+  inaktiv, Reset in idle inaktiv.
+- `draw_layout(..., graph_points, simulation_state)`: übergibt den
+  Zustand an Kopfzeile und Steuerung. Der Aufruf in main.draw()
+  wurde gleichzeitig um den neunten Parameter ergänzt.
+
+Die neutrale Farbe der Steuerung wahrt die bestehende Farbzuordnung
+zu den Bewegungsarten. Die übrigen Bedienelemente bleiben inaktiv.
+
+## 6.3 – Mausinteraktion
+
+Neue Funktionen in main.py:
+
+- `point_in_bounds(mouse_x, mouse_y, bounds)`: prüft, ob die Position
+  innerhalb des rechteckigen Schaltflächenbereichs liegt; linke und
+  obere Grenze eingeschlossen, rechte und untere Grenze ausgeschlossen.
+- `mouse_pressed()`: verarbeitet ausschliesslich die linke Maustaste,
+  liest py5.mouse_x und py5.mouse_y und verwendet die zentralen
+  Rechtecke aus visualization.py. Ein if/elif-Zweig verhindert mehrere
+  Steuerungsaktionen pro Mausereignis. Bei der primären Schaltfläche
+  wird finished, bei Reset idle ausgeschlossen.
+
+Die Zustandsänderungen bleiben in main.py; visualization.py übernimmt
+nur die Darstellung und stellt Layoutkoordinaten bereit. Der vorhandene
+Graphalgorithmus und die physikalischen Berechnungen bleiben unverändert.
+
+## 6.4 – Funktionskontrollen und Grenzfälle
+
+Die folgenden Ergebnisse wurden vom Studierenden ausdrücklich nach
+lokaler Durchführung bestätigt:
+
+| Kontrolle | Ergebnis |
+|---|---|
+| 6.1 – Zustands- und Zeitsteuerung | 10/10 |
+| 6.2 – Grafische Steuerung | 13/13 |
+| 6.3 – Bedienungsablauf | 17/17 |
+| 6.4 A – Reset und Interaktionsgrenzen | 8/8 |
+| 6.4 B – Beschleunigt, minimale Parameter | 7/7 |
+| 6.4 C – Verzögert, maximale Parameter | 9/9 |
+| 6.4 – Abschliessende Kontrollliste | 10/10 |
+
+Die Abschlussliste bestätigt teilweise bereits aufgeführte Tests;
+die Zahlen sind nicht als Anzahl unabhängiger Tests zu addieren.
+
+Manuell geprüfte Versuche (mathematische Sollwerte):
+
+| Bewegungsart | Durchschnitt | Dauer | Gesamtweg | Anfangs-v | End-v |
+|---|---:|---:|---:|---:|---:|
+| Gleichförmig | 5 m/s | 10 s | 50 m | 5 m/s | 5 m/s |
+| Beschleunigt | 2 m/s | 5 s | 10 m | 0 m/s | 4 m/s |
+| Verzögert | 8 m/s | 15 s | 120 m | 16 m/s | 0 m/s |
+
+Bestätigt wurden unter anderem Start, wiederholtes Pausieren und
+Fortsetzen, unveränderte Darstellungswerte während mehrsekündiger
+Pausen, reguläres Versuchsende, Reset aus allen Zuständen, erneuter
+Start, Rechtsklicks ohne Wirkung und Klicks ausserhalb der Steuerung.
+Die korrekten physikalischen Anfangs- und Endwerte sowie die Lesbarkeit
+bei maximalen Parametern wurden ebenfalls bestätigt.
+
+### Automatisierte Zustands- und Zeitprüfung
+
+Ein einmaliger Terminaltest mit unittest.mock.Mock und patch ersetzt
+main.monotonic durch eine kontrollierte Zeitquelle und vis.draw_layout
+durch ein Mock-Objekt. Die Argumente des tatsächlichen draw()-Aufrufs
+werden als Momentaufnahme geprüft.
+
+Alle 77 Parameterkombinationen (7 Geschwindigkeiten × 11 Dauern)
+für jede der drei Bewegungsarten wurden durchlaufen: 231 Szenarien.
+Der Test prüft insbesondere Zustand und Zeit vor Start, wiederholte
+Pause und Fortsetzung, unveränderte Darstellungsargumente während
+Pause, Graphendpunkt, Vorrang des Endes vor Pause, automatisches Ende,
+Reset aus allen Zuständen sowie unveränderte Versuchseinstellungen.
+Alle 231 Szenarien wurden vom Studierenden als bestanden bestätigt.
+Keine zusätzliche permanente Testdatei wurde erstellt. Der Testblock
+ist im Entwicklungs-Chat und in der KI-Deklaration referenziert.
+
+### Abschliessende technische Prüfung
+
+- Syntaxkontrolle aller vier Python-Dateien: erfolgreich bestätigt.
+- Alle 13 bestehenden Modelltests: erfolgreich bestätigt.
+- git diff --check: ohne Ausgabe bestätigt.
+- Standardkonfiguration: 5 m/s, 10 s, uniform wiederhergestellt.
+- GRAPH_SAMPLES_PER_SECOND = 20 und Graphfunktion unverändert.
+- Abschliessender grafischer Programmstart und Standardversuch:
+  erfolgreich bestätigt.
+
+Die automatisierte Zustandsprüfung ersetzt die grafische Darstellung;
+sie ist kein automatisierter GUI-Test. Die lokale Mausinteraktion und
+Darstellung wurden manuell geprüft. Es wurden keine instrumentellen
+Messungen der Zeitgenauigkeit, Bildrate oder Eingabelatenz durchgeführt.
+Die nach Schritt 6 lokal gespeicherten Python-Dateien wurden für die
+Dokumentation noch nicht erneut hochgeladen; die Ergebnisse stützen
+sich auf die bestätigten Implementierungsanweisungen und lokalen Tests.
+
+## Technische Herausforderungen und Entscheidungen
+
+- Vermeidung der Anrechnung von Pausenzeiten durch Neuberechnung
+  der Zeitreferenz beim Fortsetzen.
+- Versuchsende hat Vorrang vor einer Pause am zeitlichen Grenzpunkt.
+- Einheitliche Zeitbasis für Animation, Graph und Messwerte.
+- Reset stellt auch eine positive physikalische Anfangsgeschwindigkeit
+  bei verzögerter Bewegung korrekt wieder her.
+- Gemeinsame Koordinaten für sichtbare und anklickbare Schaltflächen.
+- Gleichzeitige Anpassung von draw_layout()-Definition und Aufruf.
+- Keine zusätzlichen Programmdateien, Klassen oder Fremdbibliotheken.
+- In Schritt 6 wurden keine weiteren lokalen Fehler gemeldet.
+
+## Später zu erarbeitende Programmierkonzepte
+
+- Zustandsverwaltung, Zeichenketten und erlaubte Zustandsübergänge.
+- global, None, if/elif, return und logische Bedingungen.
+- Monotone Zeitquelle und rekonstruierte Zeitreferenz nach einer Pause.
+- Tupel, Entpacken mit * und optionale Funktionsparameter.
+- Dictionaries zur Zuordnung von Status- und Schaltflächentexten.
+- Ereignisgesteuerte Programmierung mit mouse_pressed().
+- Trefferprüfung anhand von Bildschirmkoordinaten.
+- Trennung von Steuerungslogik und grafischer Darstellung.
+- Mock, patch, kontrollierte Zeitquelle, assert und Regressionstests.
+
+## Abgrenzung des Funktionsumfangs
+
+Implementiert und erfolgreich lokal geprüft: Start, Pause, Weiter,
+Reset, automatische Beendigung, zustandsabhängige Status- und
+Schaltflächendarstellung sowie synchrone Aktualisierung der Messwerte,
+Animation und des Weg-Zeit-Graphen.
+
+Weiterhin geplant: aktive Bewegungsauswahl und Schieberegler (Schritt 7),
+Speicherung abgeschlossener Versuche und Vergleich (Schritt 8).
+Das optionale Geschwindigkeit-Zeit-Diagramm ist nicht implementiert.
+Die künftige Sperrung der Auswahl und Einstellungen in running und
+paused wird in Schritt 7 ergänzt.
+
+## 6.5 – Dokumentation und Versionierung
+
+Datum: 12.12.2026. Technische Implementierung und lokale Tests
+abgeschlossen. Dokumentationsfassung zur lokalen Übernahme erstellt.
+
+Vorgesehener Commit:
+`Implement interactive simulation controls and state management`
+
+Git-Commit, GitHub-Push und Repository-Kontrolle von Schritt 6
+sind zum Zeitpunkt dieser Dokumentationsfassung noch nicht bestätigt.
+Status: technisch abgeschlossen; Versionierung ausstehend.
+
+---
 
 # Aktuelle Softwarearchitektur
 
 ## main.py
 
-Zentrale Programmsteuerung, Zeitmessung, Bewegungsanimation,
-Berechnung der Graphpunkte und Verbindung zwischen
-physikalischem Modell und grafischer Darstellung.
+Zentrale Programmsteuerung, Zeitmessung, vier Simulationszustände,
+Mausinteraktion, Bewegungsanimation, Berechnung der Graphpunkte und
+Verbindung zwischen physikalischem Modell und grafischer Darstellung.
 
 ## motion.py
 
@@ -1363,7 +1579,7 @@ wiederverwendbare Berechnungsfunktionen.
 
 Grafische Darstellung, Layout, Zeichenfunktionen,
 Koordinatenumrechnung, dynamische Weg-Zeit-Graphen
-und Bedienelemente.
+und Bedienelemente mit zentralen Schaltflächenkoordinaten.
 
 ## test_motion.py
 
@@ -1371,8 +1587,12 @@ Automatisierte Überprüfung des physikalischen Modells.
 
 ## README.md
 
-Projektbeschreibung, Installation, Programmstart und
-Bedienung der fertigen Applikation.
+Geplant für Schritt 10: Projektbeschreibung, Installation, Programmstart
+und Bedienung der fertigen Applikation.
+
+## requirements.txt
+
+Geplant für Schritt 10: Angabe der benötigten externen Bibliothek.
 
 ## KI_Deklaration.md
 
@@ -1388,7 +1608,7 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 
 # Weitere Entwicklungsschritte
 
-6. Simulationssteuerung
+6. Simulationssteuerung – technisch abgeschlossen, Versionierung ausstehend
 7. Bewegungsauswahl und Parametersteuerung
 8. Vergleichsmodus
 9. Testing und Feinschliff
