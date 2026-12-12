@@ -536,146 +536,192 @@ def draw_diagram(motion_key, graph_points):
 # 8. Auswahl der Bewegungsart
 # ============================================================
 
-def draw_motion_selection(selected_motion):
-    """Zeichnet die drei vorbereiteten Auswahlfelder."""
 
+def motion_row_bounds(index):
+    """Liefert die gemeinsamen Zeichen- und Trefferkoordinaten."""
     x, y, w, h = SELECTION_PANEL
 
+    return (
+        x + PADDING,
+        y + 36 + index * 35,
+        w - 2 * PADDING,
+        30
+    )
+
+
+def draw_motion_selection(selected_motion, enabled):
+    """Zeichnet die Auswahlfelder passend zum Bedienzustand."""
+    x, y, w, h = SELECTION_PANEL
     draw_panel(SELECTION_PANEL, "Bewegungsart")
 
+    if not enabled:
+        draw_text(
+            "Gesperrt", x + w - PADDING, y + 28,
+            SMALL_SIZE, INACTIVE_TEXT, align=py5.RIGHT
+        )
+
     for index, motion_key in enumerate(MOTION_LABELS):
-
-        row_x = x + PADDING
-        row_y = y + 36 + index * 35
-        row_w = w - 2 * PADDING
-
+        row_x, row_y, row_w, row_h = motion_row_bounds(index)
         color = MOTION_COLORS[motion_key]
         selected = motion_key == selected_motion
 
         if selected:
-            background = MOTION_BACKGROUNDS[motion_key]
+            background = MOTION_BACKGROUNDS[motion_key] if enabled else INACTIVE_BACKGROUND
             outline = color
-        else:
+            circle_color = color
+        elif enabled:
             background = NEUTRAL_BACKGROUND
             outline = BORDER
+            circle_color = color
+        else:
+            background = INACTIVE_BACKGROUND
+            outline = BORDER
+            circle_color = INACTIVE_TEXT
+
+        text_color = TEXT_PRIMARY if enabled or selected else INACTIVE_TEXT
 
         draw_box(
-            row_x, row_y, row_w, 30,
+            row_x, row_y, row_w, row_h,
             background, outline
         )
 
         draw_circle(
-            row_x + 14,
-            row_y + 15,
-            10,
-            color
+            row_x + 14, row_y + row_h / 2,
+            10, circle_color
         )
 
         draw_text(
             MOTION_LABELS[motion_key],
-            row_x + 28,
-            row_y + 21,
-            TEXT_SIZE,
-            TEXT_PRIMARY,
+            row_x + 28, row_y + 21,
+            TEXT_SIZE, text_color,
             bold=selected
         )
-
 
 # ============================================================
 # 9. Versuchseinstellungen
 # ============================================================
 
-def draw_slider(x, y, w, label, value,
-                minimum, maximum, unit):
-    """Zeichnet einen noch inaktiven Schieberegler."""
+
+SLIDERS = {
+    "average_speed": {
+        "label": "Durchschnittsgeschwindigkeit",
+        "offset": 46,
+        "minimum": MIN_SPEED,
+        "maximum": MAX_SPEED,
+        "unit": "m/s"
+    },
+    "duration": {
+        "label": "Versuchsdauer",
+        "offset": 92,
+        "minimum": MIN_DURATION,
+        "maximum": MAX_DURATION,
+        "unit": "s"
+    }
+}
+
+SLIDER_INSET = 10
+SLIDER_TRACK_OFFSET = 15
+SLIDER_HIT_RADIUS = 10
+
+
+def slider_track(slider_key):
+    """Liefert Anfang, Ende und Höhe der Reglerbahn."""
+    x, y, w, h = SETTINGS_PANEL
+
+    return (
+        x + PADDING + SLIDER_INSET,
+        x + w - PADDING - SLIDER_INSET,
+        y + SLIDERS[slider_key]["offset"] + SLIDER_TRACK_OFFSET
+    )
+
+
+def slider_bounds(slider_key):
+    """Liefert den Trefferbereich einschliesslich des Reglerknopfs."""
+    x1, x2, y = slider_track(slider_key)
+    r = SLIDER_HIT_RADIUS
+
+    return (x1 - r, y - r, x2 - x1 + 2 * r + 1, 2 * r + 1)
+
+
+def draw_slider(slider_key, value, enabled):
+    """Zeichnet einen aktiven oder gesperrten Schieberegler."""
+    config = SLIDERS[slider_key]
+    minimum = config["minimum"]
+    maximum = config["maximum"]
+
+    x1, x2, slider_y = slider_track(slider_key)
+    label_y = slider_y - SLIDER_TRACK_OFFSET
+
+    color = TEXT_PRIMARY if enabled else INACTIVE_TEXT
 
     draw_text(
-        label,
-        x, y,
-        SMALL_SIZE,
-        TEXT_SECONDARY
+        config["label"],
+        x1 - SLIDER_INSET, label_y,
+        SMALL_SIZE, TEXT_SECONDARY
     )
 
     draw_text(
-        f"{value:g} {unit}",
-        x + w, y,
-        TEXT_SIZE,
-        TEXT_PRIMARY,
-        bold=True,
-        align=py5.RIGHT
+        f"{value:g} {config['unit']}",
+        x2 + SLIDER_INSET, label_y,
+        TEXT_SIZE, TEXT_PRIMARY,
+        bold=True, align=py5.RIGHT
     )
 
     # Position des Reglerknopfs
-    slider_x1 = x + 10
-    slider_x2 = x + w - 10
-    slider_y = y + 15
-
     fraction = (value - minimum) / (maximum - minimum)
+    handle_x = x1 + fraction * (x2 - x1)
 
-    handle_x = slider_x1 + fraction * (
-        slider_x2 - slider_x1
-    )
-
+    # Reglerbahn und Reglerknopf
     draw_box(
-        slider_x1, slider_y - 2,
-        slider_x2 - slider_x1, 4,
-        BORDER
+        x1, slider_y - 2,
+        x2 - x1, 4, BORDER
     )
 
     draw_line(
-        slider_x1, slider_y,
+        x1, slider_y,
         handle_x, slider_y,
-        INACTIVE_TEXT, 4
+        color, 4
     )
 
     draw_circle(
         handle_x, slider_y,
-        14,
-        INACTIVE_TEXT
+        14, color
     )
 
+    # Beschriftung der Grenzwerte
     draw_text(
-        minimum,
-        slider_x1, y + 31,
-        12,
-        TEXT_SECONDARY,
+        minimum, x1, label_y + 31,
+        12, TEXT_SECONDARY,
         align=py5.CENTER
     )
 
     draw_text(
-        maximum,
-        slider_x2, y + 31,
-        12,
-        TEXT_SECONDARY,
+        maximum, x2, label_y + 31,
+        12, TEXT_SECONDARY,
         align=py5.CENTER
     )
 
 
-def draw_settings(average_speed, duration):
-    """Zeichnet die beiden Versuchseinstellungen."""
-
+def draw_settings(average_speed, duration, enabled):
+    """Zeichnet die Versuchseinstellungen passend zum Zustand."""
     x, y, w, h = SETTINGS_PANEL
 
     draw_panel(SETTINGS_PANEL, "Versuchseinstellungen")
 
-    slider_x = x + PADDING
-    slider_w = w - 2 * PADDING
+    if not enabled:
+        draw_text(
+            "Gesperrt",
+            x + w - PADDING, y + 28,
+            SMALL_SIZE, INACTIVE_TEXT,
+            align=py5.RIGHT
+        )
 
-    draw_slider(
-        slider_x, y + 46, slider_w,
-        "Durchschnittsgeschwindigkeit",
-        average_speed,
-        MIN_SPEED, MAX_SPEED,
-        "m/s"
-    )
+    draw_slider("average_speed", average_speed, enabled)
+    draw_slider("duration", duration, enabled)
 
-    draw_slider(
-        slider_x, y + 92, slider_w,
-        "Versuchsdauer",
-        duration,
-        MIN_DURATION, MAX_DURATION,
-        "s"
-    )
+
+
+
 
 
 # ============================================================
@@ -800,9 +846,10 @@ def draw_comparison():
 # ============================================================
 
 
+
 def draw_layout(motion_key, average_speed, duration,
                 elapsed, position, speed, total_distance,
-                graph_points, simulation_state):
+                graph_points, simulation_state, settings_enabled):
     """Zeichnet die vollständige Benutzeroberfläche."""
 
     py5.background(BACKGROUND)
@@ -817,9 +864,9 @@ def draw_layout(motion_key, average_speed, duration,
 
     draw_diagram(motion_key, graph_points)
 
-    draw_motion_selection(motion_key)
+    draw_motion_selection(motion_key, settings_enabled)
 
-    draw_settings(average_speed, duration)
+    draw_settings(average_speed, duration, settings_enabled)
 
     draw_controls(simulation_state)
 

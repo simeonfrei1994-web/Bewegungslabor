@@ -1556,9 +1556,211 @@ abgeschlossen. Dokumentationsfassung zur lokalen Übernahme erstellt.
 Vorgesehener Commit:
 `Implement interactive simulation controls and state management`
 
-Git-Commit, GitHub-Push und Repository-Kontrolle von Schritt 6
-sind zum Zeitpunkt dieser Dokumentationsfassung noch nicht bestätigt.
-Status: technisch abgeschlossen; Versionierung ausstehend.
+Nachtrag vom 12.12.2026: Git-Commit, GitHub-Push und Repository-Kontrolle
+wurden im Übergabeprompt zu Schritt 7 ausdrücklich als erfolgreich
+bestätigt (6.5: 10/10 Kontrollpunkte). Die Commit-ID wurde nicht
+übermittelt. Status: abgeschlossen.
+
+---
+
+# Schritt 7 – Bewegungsauswahl und Parametersteuerung
+
+## Entwicklungsziel
+
+Die drei Bewegungsarten und die beiden Versuchsparameter werden direkt
+in der Benutzeroberfläche bedienbar. Die Einstellungen bleiben während
+laufender und pausierter Versuche gesperrt. Fachliche Vergleichbarkeit,
+Zeitsteuerung, feste Diagrammskalen und bisherige Architektur bleiben
+erhalten. Planbudget: 80 Minuten (keine gemessene Arbeitszeit).
+
+## 7.1 – Interaktive Bewegungsauswahl
+
+Betroffene Dateien: main.py und visualization.py.
+
+- motion_row_bounds(index) liefert gemeinsame Zeichen- und Trefferkoordinaten
+  aus SELECTION_PANEL, PADDING und Zeilenindex.
+- settings_are_editable() erlaubt Änderungen ausschliesslich in idle und
+  finished. select_motion(motion_key) übernimmt einen tatsächlichen Wechsel
+  und ruft reset_simulation() auf. Ein Klick auf die bereits ausgewählte
+  Bewegungsart verändert weder Versuch noch Graph.
+- mouse_pressed() berücksichtigt weiterhin nur linke Mausklicks und
+  prüft zusätzlich die Auswahlzeilen anhand derselben Koordinaten.
+- draw_motion_selection(selected_motion, enabled) zeigt Auswahlfarbe,
+  Hervorhebung und gesperrten Zustand einschliesslich Hinweis «Gesperrt».
+- draw_layout() erhält settings_enabled; main.py übergibt den Wert aus
+  settings_are_editable(). Die grafische und funktionale Sperre nutzen
+  damit dieselbe Zustandsentscheidung.
+
+Ein Bewegungswechsel ändert weder Durchschnittsgeschwindigkeit noch Dauer.
+Nach einem tatsächlich geänderten Versuch erscheint die neue Bewegungsart
+am Ursprung mit korrektem Anfangswert; kein automatischer Start.
+
+## 7.2 – Interaktive Schieberegler
+
+Betroffene Dateien: main.py und visualization.py.
+
+### Gemeinsame Reglergeometrie und Konfiguration
+
+- SLIDERS enthält je Regler Schlüssel, Beschriftung, vertikalen Offset,
+  Minimum, Maximum und Einheit; MIN_SPEED/MAX_SPEED und
+  MIN_DURATION/MAX_DURATION bleiben die Grenzen.
+- SLIDER_INSET = 10, SLIDER_TRACK_OFFSET = 15, SLIDER_HIT_RADIUS = 10.
+- slider_track(slider_key) liefert die beiden horizontalen Endpunkte
+  und die Höhe der sichtbaren Bahn. slider_bounds(slider_key) leitet
+  daraus den Trefferbereich einschliesslich des Knopfs ab.
+- draw_slider(slider_key, value, enabled) und
+  draw_settings(average_speed, duration, enabled) zeichnen die Regler
+  und erhalten die gemeinsame Aktivierungsinformation aus draw_layout().
+
+### Interaktion und Aktualisierung
+
+- active_slider speichert den gerade gezogenen Regler oder None.
+- slider_value(slider_key, mouse_x) bildet die Mausposition linear auf
+  den Wertebereich ab, begrenzt den relativen Anteil auf 0 bis 1 und
+  rundet mit int(Anteil * Wertebereich + 0.5) auf die nächste Stufe.
+- update_slider(slider_key, mouse_x) übergibt den neuen Wert und den
+  jeweils unveränderten anderen Parameter an update_trial_settings().
+- update_trial_settings(new_average_speed, new_duration) prüft die
+  Zustandssperre und tatsächliche Wertänderung, erzeugt mit
+  motion.create_motions() neue Bewegungsparameter, aktualisiert die
+  Einstellungen und ruft reset_simulation() auf.
+- mouse_pressed() beginnt einen Drag nur bei linkem Klick im jeweiligen
+  Trefferbereich und erlaubtem Zustand. mouse_dragged() aktualisiert
+  ausschliesslich den begonnenen Regler, auch ausserhalb seiner Bahn;
+  mouse_released() beendet den Drag. Weitere Press-Aktionen werden
+  während eines aktiven Drags ignoriert.
+
+Die Geschwindigkeit ist von 2 bis 8 m/s, die Dauer von 5 bis 15 s in
+Ganzzahlschritten veränderbar. Alle drei Bewegungsarten behalten bei
+identischen Einstellungen denselben Gesamtweg (Durchschnitt mal Dauer).
+Reglerknopf, Messwerte, Zielmarkierung und Graph werden über draw()
+aktualisiert. Keine neue Zeitquelle oder physikalische Formel.
+Ein unveränderter Wert löst keinen Reset und keine Neuerzeugung des
+Bewegungs-Dictionarys aus. Normales Reset erhält beide Einstellungen
+und die gewählte Bewegungsart.
+
+## 7.3 – Grafische Zustandskontrolle
+
+Die visuelle Sperre wurde bereits in 7.1 und 7.2 implementiert.
+In 7.3 wurde draw_settings() um den rechts angeordneten Hinweis
+«Gesperrt» ergänzt. Die gewählte Bewegungsart und numerischen Werte
+bleiben lesbar. Auf zusätzliche Hover-Effekte wurde verzichtet.
+
+| Zustand | Auswahl / Regler | Primäre Schaltfläche | Reset |
+|---|---|---|---|
+| idle | aktiv | Start | inaktiv |
+| running | gesperrt | Pause | aktiv |
+| paused | gesperrt | Weiter | aktiv |
+| finished | aktiv | Beendet (inaktiv) | aktiv |
+
+## 7.4 – Testing und Qualitätskontrolle
+
+### Bestätigte lokale Prüfungen
+
+- 7.1: 12/12 Kontrollpunkte (Auswahl, Farben, Anfangswerte, Sperren,
+  unveränderte Auswahl nach Ende, Klickgrenzen und bisherige Steuerung).
+- 7.2: 17/17 Kontrollpunkte (beide Regler, Klick/Drag, Ganzzahlwerte,
+  Grenzen, Loslassen, Sperren, Modellaktualisierung und Endwerte).
+- 7.3: 10/10 Kontrollpunkte (grafische Zustände, Hinweise, Lesbarkeit,
+  keine Überlappungen, maximale Messwerte).
+- 7.4: 10/10 Kontrollpunkte; Syntaxprüfung aller vier Python-Dateien,
+  alle 13 Modelltestmethoden und alle sechs zusätzlichen automatisierten
+  Testmethoden bestanden; git diff --check ohne Ausgabe; Git-Status
+  kontrolliert; abschliessender Programmneustart erfolgreich.
+
+Manuelle Grenzfälle in 7.4 (Sollwerte, erfolgreiche Durchführung bestätigt):
+
+| Bewegungsart | Durchschnitt | Dauer | Gesamtweg | v am Anfang | v am Ende |
+|---|---:|---:|---:|---:|---:|
+| Gleichförmig | 2 m/s | 5 s | 10 m | 2 m/s | 2 m/s |
+| Beschleunigt | 8 m/s | 15 s | 120 m | 0 m/s | 16 m/s |
+| Verzögert | 7 m/s | 9 s | 63 m | 14 m/s | 0 m/s |
+
+Übereinstimmung von Objekt, Graph und Messwerten sowie keine
+Rückwärtsbewegung beim dritten Test bestätigt. Standardkonfiguration
+wiederhergestellt: uniform, 5 m/s, 10 s, idle.
+
+### Zusätzlicher einmaliger automatisierter Regressionstest
+
+Datei: BewegungsLabor_Test_7_4.py (extern im Download-Ordner, nicht als
+zusätzliche permanente Projektdatei vorgesehen). Der Test wurde in
+7.4 bereitgestellt; sein tatsächlicher Quelltext liegt im Entwicklungs-Chat vor.
+Ausführung aus dem Projektordner:
+
+```bash
+python < "$HOME/Downloads/BewegungsLabor_Test_7_4.py"
+```
+
+Der Test verwendet unittest, unittest.mock.Mock und patch sowie ein
+simuliertes py5-Modul; die kontrollierte Uhr vermeidet echte Wartezeiten.
+Er prüft sechs Testmethoden:
+
+- test_01_motion_selection: 36 Kombinationen (vier Zustände, drei
+  aktuelle und drei angeklickte Bewegungsarten), Rechtsklick und Grenzen.
+- test_02_all_slider_values: alle 18 ganzzahligen Einzelwerte beider
+  Regler, Endpunkte, Begrenzung und Erhalt des anderen Parameters.
+- test_03_slider_mouse_and_state: beide Regler in allen vier Zuständen,
+  unveränderter Wert, Drag über Grenzen, Loslassen und Sperren.
+- test_04_all_parameter_combinations: alle 77 Parameterkombinationen,
+  Modellneuerzeugung, Reset, unveränderte Werte und Sperren.
+- test_05_time_and_graph_regression: 231 Bewegungs- und Zeitszenarien
+  (77 × 3); Anfangs-, Mittel- und Endwerte, Start/Pause/Weiter/Reset,
+  Vorrang des Versuchsendes, Graphursprung und -endpunkt, höchstens
+  301 Punkte, geordnete Zeitpunkte und nicht abnehmender Weg sowie
+  Übergabe der korrekten Darstellungsargumente.
+- test_06_layout_state_dispatch: Weitergabe der Aktivierungsinformation
+  an Auswahl und Regler in allen vier Zuständen mittels Mock.
+
+Der Studierende bestätigte alle sechs Testmethoden mit OK. Die
+Checklistenpunkte und automatisierten Szenarien sind nicht als
+unabhängige Einzeltests zu addieren. Mock-Tests ersetzen keine echte
+GUI-Kontrolle; letztere wurde lokal manuell bestätigt. Keine
+instrumentelle Messung von Zeitgenauigkeit, Bildrate oder Eingabelatenz.
+Keine neuen lokalen Fehler gemeldet. Die nach 7.3 lokal gespeicherten
+Python-Dateien wurden für 7.5 noch nicht neu hochgeladen; Grundlage
+sind die in 7.1–7.3 vorgegebenen Änderungen, der tatsächlich vorliegende
+Testquelltext und die ausdrücklichen lokalen Testbestätigungen.
+
+## Technische Entscheidungen und Vorbereitung von Schritt 8
+
+- Keine Änderung an motion.py, test_motion.py oder create_graph_points().
+- Gemeinsame Treffer- und Zeichenkoordinaten, zentrale Zustandsentscheidung,
+  zentrale Parameteraktualisierung, keine unnötigen Neuerzeugungen.
+- update_trial_settings() ist die spätere Stelle für den Beginn einer
+  neuen Versuchsreihe bei tatsächlicher Parameteränderung. Normaler Reset,
+  Bewegungswechsel und unveränderte Parameter sollen Vergleichsdaten
+  später erhalten. Noch keine Vergleichsdatenstruktur implementiert.
+- Keine neuen Fremdbibliotheken, Klassen im Anwendungscode oder
+  permanenten Programmdateien. Testskript bleibt vorerst extern.
+
+## Später zu erarbeitende Programmierkonzepte
+
+- Ereignisfunktionen, Mauskoordinaten, Trefferrechtecke und Grenzen.
+- Gemeinsame Geometrie und DRY, verschachtelte Konfigurations-Dictionaries.
+- Lineare Interpolation, Normalisierung, Begrenzung mit min/max,
+  Ganzzahlrundung mit int und halber Stufe.
+- Drag-Zustand, None, globale Variablen, Bedingungen und frühzeitiges return.
+- Identitäts- und Wertvergleiche, Vermeidung unnötiger Modellneuerzeugung.
+- Zentrale Zustandslogik, Schnittstellenparameter, Regressionstests,
+  Mock und patch im Unterschied zu realen GUI-Tests.
+
+## Abgrenzung und Versionierung (7.5)
+
+Implementiert und erfolgreich lokal geprüft: Bewegungsauswahl, beide
+Schieberegler, Neuberechnung, Zustands- und Drag-Logik, grafische
+Sperren und bisherige Simulationsfunktionen. Geplant: Vergleichsmodus
+(Schritt 8), Feinschliff und Abschluss. Das Geschwindigkeit-Zeit-Diagramm
+bleibt inaktiv und optional. Die verbindliche Projekteingabe und das
+konkrete Checkpoint-Feedback liegen weiterhin nicht vollständig vor;
+eine allfällige formelle Anpassung ist noch zu klären.
+
+Datum: 12.12.2026. Dokumentationsfassung zur lokalen Übernahme erstellt.
+Vorgesehener Commit:
+`Implement motion selection and interactive parameter controls`
+
+Git-Commit, GitHub-Push und Repository-Kontrolle von Schritt 7 sind
+noch nicht bestätigt. Status: technisch abgeschlossen; Versionierung
+ausstehend.
 
 ---
 
@@ -1567,8 +1769,9 @@ Status: technisch abgeschlossen; Versionierung ausstehend.
 ## main.py
 
 Zentrale Programmsteuerung, Zeitmessung, vier Simulationszustände,
-Mausinteraktion, Bewegungsanimation, Berechnung der Graphpunkte und
-Verbindung zwischen physikalischem Modell und grafischer Darstellung.
+Mausinteraktion (Auswahl, Regler und Drag), zentrale Parameteraktualisierung,
+Bewegungsanimation, Graphpunktberechnung und Verbindung zwischen
+physikalischem Modell und grafischer Darstellung.
 
 ## motion.py
 
@@ -1579,7 +1782,8 @@ wiederverwendbare Berechnungsfunktionen.
 
 Grafische Darstellung, Layout, Zeichenfunktionen,
 Koordinatenumrechnung, dynamische Weg-Zeit-Graphen
-und Bedienelemente mit zentralen Schaltflächenkoordinaten.
+und zustandsabhängige Bedienelemente mit zentraler Geometrie für
+Schaltflächen, Auswahlzeilen und Regler.
 
 ## test_motion.py
 
@@ -1608,8 +1812,8 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 
 # Weitere Entwicklungsschritte
 
-6. Simulationssteuerung – technisch abgeschlossen, Versionierung ausstehend
-7. Bewegungsauswahl und Parametersteuerung
+6. Simulationssteuerung – abgeschlossen und versioniert
+7. Bewegungsauswahl und Parametersteuerung – technisch abgeschlossen, Versionierung ausstehend
 8. Vergleichsmodus
 9. Testing und Feinschliff
 10. Dokumentation und Abschluss

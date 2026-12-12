@@ -23,11 +23,14 @@ motions = motion.create_motions(average_speed, duration)
 GRAPH_SAMPLES_PER_SECOND = 20
 
 
+
 # Simulationszustand
 
 simulation_state = "idle"
 elapsed_time = 0.0
 start_time = None
+active_slider = None
+
 
 
 # Initialisierung
@@ -143,6 +146,7 @@ def draw():
         elapsed_time, position, v0, a
     )
 
+
     vis.draw_layout(
         selected_motion,
         average_speed,
@@ -152,8 +156,10 @@ def draw():
         speed,
         total_distance,
         graph_points,
-        simulation_state
+        simulation_state,
+        settings_enabled=settings_are_editable()
     )
+
 
 # Mausinteraktion
 
@@ -167,15 +173,81 @@ def point_in_bounds(mouse_x, mouse_y, bounds):
     )
 
 
-def mouse_pressed():
-    """Verarbeitet Mausklicks auf die Simulationssteuerung."""
 
-    if py5.mouse_button != py5.LEFT:
+def settings_are_editable():
+    """Erlaubt Einstellungsänderungen nur ausserhalb aktiver Versuche."""
+    return simulation_state in ("idle", "finished")
+
+
+def select_motion(motion_key):
+    """Wechselt die Bewegungsart und setzt den Versuch zurück."""
+    global selected_motion
+
+    if not settings_are_editable() or motion_key == selected_motion:
+        return
+
+    selected_motion = motion_key
+    reset_simulation()
+
+
+
+def update_trial_settings(new_average_speed, new_duration):
+    """Aktualisiert das Modell nur bei einer tatsächlichen Änderung."""
+    global average_speed, duration, motions
+
+    if not settings_are_editable():
+        return
+
+    if new_average_speed == average_speed and new_duration == duration:
+        return
+
+    # Physikalische Bewegungsparameter neu berechnen
+    motions = motion.create_motions(new_average_speed, new_duration)
+
+    average_speed = new_average_speed
+    duration = new_duration
+
+    reset_simulation()
+
+
+def slider_value(slider_key, mouse_x):
+    """Rechnet die Mausposition in einen gültigen ganzzahligen Wert um."""
+    x1, x2, y = vis.slider_track(slider_key)
+
+    config = vis.SLIDERS[slider_key]
+    minimum = config["minimum"]
+    maximum = config["maximum"]
+
+    # Relative Position auf der Reglerbahn
+    fraction = (mouse_x - x1) / (x2 - x1)
+    fraction = max(0.0, min(1.0, fraction))
+
+    # Auf die nächstgelegene ganzzahlige Stufe runden
+    return minimum + int(fraction * (maximum - minimum) + 0.5)
+
+
+def update_slider(slider_key, mouse_x):
+    """Ändert ausschliesslich den ausgewählten Versuchsparameter."""
+    value = slider_value(slider_key, mouse_x)
+
+    if slider_key == "average_speed":
+        update_trial_settings(value, duration)
+
+    elif slider_key == "duration":
+        update_trial_settings(average_speed, value)
+
+
+def mouse_pressed():
+    """Verarbeitet linke Mausklicks auf die Bedienelemente."""
+    global active_slider
+
+    if py5.mouse_button != py5.LEFT or active_slider is not None:
         return
 
     mouse_x = py5.mouse_x
     mouse_y = py5.mouse_y
 
+    # Simulationssteuerung
     if point_in_bounds(mouse_x, mouse_y, vis.PRIMARY_BUTTON):
         if simulation_state != "finished":
             toggle_simulation()
@@ -183,6 +255,34 @@ def mouse_pressed():
     elif point_in_bounds(mouse_x, mouse_y, vis.RESET_BUTTON):
         if simulation_state != "idle":
             reset_simulation()
+
+    # Bewegungsauswahl und Versuchseinstellungen
+    elif settings_are_editable():
+
+        for index, motion_key in enumerate(vis.MOTION_LABELS):
+            if point_in_bounds(mouse_x, mouse_y, vis.motion_row_bounds(index)):
+                select_motion(motion_key)
+                return
+
+        for slider_key in vis.SLIDERS:
+            if point_in_bounds(mouse_x, mouse_y, vis.slider_bounds(slider_key)):
+                active_slider = slider_key
+                update_slider(slider_key, mouse_x)
+                return
+
+
+def mouse_dragged():
+    """Aktualisiert nur den Regler, an dem das Ziehen begonnen hat."""
+    if (active_slider is not None and settings_are_editable()
+            and py5.mouse_button == py5.LEFT):
+        update_slider(active_slider, py5.mouse_x)
+
+
+def mouse_released():
+    """Beendet die Reglerinteraktion."""
+    global active_slider
+
+    active_slider = None
 
 
 
