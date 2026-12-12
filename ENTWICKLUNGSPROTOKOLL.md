@@ -854,12 +854,505 @@ Status: abgeschlossen.
 
 ---
 
+# Schritt 5 – Dynamisches Weg-Zeit-Diagramm
+
+## Entwicklungsziel
+
+Entwicklung eines dynamischen Weg-Zeit-Diagramms, dessen
+Graph synchron zur Bewegung des Objekts und zur Anzeige
+der aktuellen physikalischen Messwerte entsteht.
+
+Der Graph soll den tatsächlich zurückgelegten Weg aller drei
+Bewegungsarten fachlich korrekt, flüssig und übersichtlich
+darstellen.
+
+Planbudget: 60 Minuten (keine tatsächlich erfasste Arbeitszeit).
+
+## 5.1 – Berechnung der Graphpunkte
+
+### Betroffene Datei
+
+main.py
+
+### Neue Konstante
+
+GRAPH_SAMPLES_PER_SECOND = 20
+
+Die Konstante legt die zeitliche Auflösung des Graphen
+auf 20 Abtastpunkte pro Sekunde fest.
+
+Der zeitliche Abstand zwischen zwei regulären Graphpunkten
+beträgt somit 0,05 Sekunden.
+
+### Neue Funktion
+
+create_graph_points(elapsed, position, v0, a)
+
+Die Funktion erzeugt eine Liste von Weg-Zeit-Punkten
+vom Versuchsbeginn bis zur aktuellen Simulationszeit.
+
+Jeder Graphpunkt besteht aus einem Tupel mit zwei Werten:
+
+- Zeit in Sekunden
+- Zurückgelegter Weg in Metern
+
+Die Graphpunktliste beginnt im Koordinatenursprung.
+
+Bei einer Simulationszeit von null enthält die Liste
+ausschliesslich den Startpunkt.
+
+Weitere Graphpunkte werden mithilfe einer while-Schleife
+in festen zeitlichen Abständen erzeugt.
+
+Die physikalischen Wegwerte werden ausschliesslich durch
+die bestehende Funktion motion.distance() berechnet.
+
+Der letzte Graphpunkt wird separat mit der tatsächlichen
+Simulationszeit und der bereits berechneten aktuellen
+Objektposition ergänzt.
+
+Dadurch stimmen die aktuelle Kurvenspitze und die
+physikalischen Werte des Bewegungsobjekts exakt überein.
+
+Doppelte Zeitpunkte am Ende der Liste werden durch
+die strikte Schleifenbedingung vermieden.
+
+Bei der maximalen Versuchsdauer von 15 Sekunden
+entstehen höchstens 301 Graphpunkte.
+
+### Technische Entscheidungen
+
+- Feste zeitliche Abtastung statt Speicherung einzelner
+  Animationsbilder.
+- Verwendung eines ganzzahligen Abtastindex.
+- Keine fortlaufende Addition des Zeitintervalls,
+  wodurch kumulative Rundungsabweichungen vermieden werden.
+- Neuerzeugung der Graphpunktliste bei jedem Aufruf
+  der Darstellungsfunktion draw().
+- Unabhängigkeit der Graphpunktberechnung von der
+  tatsächlichen Bildwiederholrate.
+- Keine zusätzliche physikalische Berechnungsformel.
+- Keine zusätzliche Zeitquelle.
+- Keine neuen Programmdateien oder Fremdbibliotheken.
+
+Die Funktion ist unabhängig von der konkreten Bewegungsart
+und kann später auch für abgeschlossene Vergleichsversuche
+verwendet werden.
+
+## 5.2 – Grafische Darstellung des Graphen
+
+### Betroffene Datei
+
+visualization.py
+
+### Neue Funktion
+
+draw_graph(motion_key, graph_points)
+
+Die Funktion erhält die Bewegungsart und eine vorbereitete
+Liste von Graphpunkten.
+
+Aufeinanderfolgende Punkte werden durch Liniensegmente
+miteinander verbunden.
+
+Für die Umrechnung physikalischer Werte in Bildschirm-
+koordinaten werden die bestehenden Funktionen plot_x()
+und plot_y() verwendet.
+
+Die bereits vorhandenen Hilfsfunktionen draw_line()
+und draw_circle() übernehmen die grafische Darstellung.
+
+Der letzte Graphpunkt wird durch einen ausgefüllten Kreis
+hervorgehoben.
+
+Eine leere Graphpunktliste wird durch einen vorzeitigen
+Funktionsabbruch behandelt.
+
+Eine Liste mit nur einem Punkt führt ausschliesslich zur
+Darstellung dieses Punkts.
+
+### Angepasste Funktion
+
+draw_diagram(motion_key, graph_points)
+
+Die Funktion erhält neu die vorbereiteten Graphpunkte.
+
+Der bisherige statische Startpunkt wurde durch den Aufruf
+von draw_graph() ersetzt.
+
+### Gestalterische Entscheidungen
+
+- Linienbreite des Graphen: 3 Pixel.
+- Durchmesser des aktuellen Endpunkts: 9 Pixel.
+- Gleichförmige Bewegung: Blau (#1D4ED8).
+- Beschleunigte Bewegung: Petrolgrün (#0F766E).
+- Verzögerte Bewegung: Bernstein (#B45309).
+- Unveränderte Zeitachse von 0 bis 15 Sekunden.
+- Unveränderte Wegachse von 0 bis 120 Metern.
+- Bestehende Rasterlinien und Achsenbeschriftungen
+  bleiben erhalten.
+
+Die Farbzuordnung stimmt mit derjenigen des
+Bewegungsobjekts und der Bewegungsauswahl überein.
+
+Die grafische Darstellung enthält weiterhin keine
+eigenständige physikalische Bewegungsberechnung.
+
+## 5.3 – Synchronisation von Animation und Diagramm
+
+### Betroffene Dateien
+
+- main.py
+- visualization.py
+
+### Angepasste Funktion in main.py
+
+draw()
+
+Nach der Aktualisierung der Simulationszeit und der
+Berechnung der physikalischen Messwerte wird die Funktion
+create_graph_points() aufgerufen.
+
+Die erzeugte Graphpunktliste wird zusammen mit den
+bisherigen physikalischen Werten an draw_layout()
+übergeben.
+
+### Angepasste Funktion in visualization.py
+
+draw_layout(motion_key, average_speed, duration,
+            elapsed, position, speed, total_distance,
+            graph_points)
+
+Die Schnittstelle wurde um den Parameter graph_points
+erweitert.
+
+draw_layout() übergibt die Graphpunkte an draw_diagram().
+Diese Funktion ruft wiederum draw_graph() auf.
+
+### Datenfluss
+
+1. update_simulation_time() aktualisiert die Simulationszeit.
+2. motion.distance() berechnet den aktuellen Weg.
+3. motion.velocity() berechnet die momentane Geschwindigkeit.
+4. create_graph_points() erzeugt die Graphpunktliste.
+5. draw_layout() erhält alle benötigten Darstellungswerte.
+6. draw_diagram() und draw_graph() zeichnen den Graphen.
+
+Bewegungsobjekt, Messwerte und Graph verwenden dieselbe
+Simulationszeit und dieselbe physikalische Berechnungsgrundlage.
+
+Es wird kein zukünftiger Bewegungsverlauf vorausgezeichnet.
+
+Am Versuchsende bleiben Objektposition, Messwerte und
+vollständiger Graph unverändert sichtbar.
+
+Der einmalige automatische Start bleibt vorläufig erhalten.
+Die reguläre Simulationssteuerung folgt in Schritt 6.
+
+### Weitere Anpassung
+
+Der Entwicklungsstatus in der Kopfzeile wurde aktualisiert:
+
+Animation und Graph aktiv - Bedienung noch inaktiv
+
+## 5.4 – Fachliche und technische Funktionskontrollen
+
+### Mathematische Referenzwerte unter Standardbedingungen
+
+Durchschnittsgeschwindigkeit: 5 m/s
+Versuchsdauer: 10 s
+Gesamtweg: 50 m
+
+| Zeit | Gleichförmig | Beschleunigt | Verzögert |
+|---|---:|---:|---:|
+| 0 s | 0 m | 0 m | 0 m |
+| 2 s | 10 m | 2 m | 18 m |
+| 5 s | 25 m | 12,5 m | 37,5 m |
+| 8 s | 40 m | 32 m | 48 m |
+| 10 s | 50 m | 50 m | 50 m |
+
+Die Tabellenwerte sind mathematische Sollwerte.
+Es wurden keine separaten instrumentellen Messprotokolle
+für die Zwischenzeitpunkte erstellt.
+
+### Fachliche Eigenschaften der Graphen
+
+Gleichförmige Bewegung:
+
+- Linearer Weg-Zeit-Graph.
+- Konstante positive Steigung.
+- Konstante Geschwindigkeit.
+
+Gleichmässig beschleunigte Bewegung:
+
+- Nach oben gekrümmter parabelförmiger Graph.
+- Zunehmende Steigung.
+- Zunehmende Geschwindigkeit.
+
+Gleichmässig verzögerte Bewegung:
+
+- Nach unten gekrümmter parabelförmiger Graph.
+- Abnehmende, nicht negative Steigung.
+- Horizontale Tangente am Versuchsende.
+- Keine Rückwärtsbewegung.
+
+Die Steigung des Weg-Zeit-Graphen entspricht der
+momentanen Geschwindigkeit.
+
+### Manuelle grafische Funktionskontrollen
+
+Vom Studierenden bestätigte Ergebnisse:
+
+- Teilschritt 5.1 B: alle vier Kontrollpunkte erfüllt,
+  einschliesslich der Sicherung der Dokumentation
+  aus Schritt 4.
+- Teilschritt 5.1 C: alle sieben Kontrollpunkte erfüllt.
+- Teilschritt 5.2: alle zehn Kontrollpunkte erfüllt.
+- Teilschritt 5.3: alle 13 Kontrollpunkte erfüllt.
+
+Die drei Standardbewegungen wurden im Rahmen von 5.3
+und 5.4 A zur grafischen Überprüfung vorgesehen.
+
+Die gleichförmige Standardbewegung sowie die Endwerte
+und das unveränderte Stehenbleiben der verzögerten
+Standardbewegung wurden ausdrücklich bestätigt.
+
+Für die vollständige Checkliste von 5.4 A liegt keine
+gesonderte ausdrückliche Bestätigung aller 19 Punkte vor.
+
+### Zusätzliche Tests unter variablen Versuchsbedingungen
+
+| Test | Bewegungsart | Durchschnitt | Dauer | Gesamtweg | Endgeschwindigkeit |
+|---|---|---:|---:|---:|---:|
+| A | Gleichförmig | 2 m/s | 5 s | 10 m | 2 m/s |
+| B | Beschleunigt | 8 m/s | 15 s | 120 m | 16 m/s |
+| C | Verzögert | 7 m/s | 9 s | 63 m | 0 m/s |
+
+Bestätigte Ergebnisse nach Behebung des Fehlers in Test A:
+
+- Test A: alle sieben Kontrollpunkte erfüllt.
+- Test B: alle neun Kontrollpunkte erfüllt.
+- Test C: alle zehn Kontrollpunkte erfüllt.
+- Nachkontrolle und Wiederherstellung der
+  Standardkonfiguration: alle sieben Kontrollpunkte erfüllt.
+
+Überprüft wurden insbesondere Kurvenform, Farbzuordnung,
+Synchronität, korrekte Endwerte, Lesbarkeit und das
+unveränderte Stehenbleiben nach Versuchsende.
+
+### Automatisierte Modelltests
+
+Alle 13 bestehenden automatisierten Testmethoden
+in test_motion.py wurden erfolgreich ausgeführt.
+
+Die Tests umfassen weiterhin die 77 vorgesehenen
+Parameterkombinationen mit insgesamt 231
+Bewegungsszenarien.
+
+Die Dateien motion.py und test_motion.py wurden
+in diesem Entwicklungsschritt nicht verändert.
+
+### Zusätzliche automatisierte Graphpunktprüfung
+
+Die neue Funktion create_graph_points() wurde durch einen
+einmaligen automatisierten Terminaltest systematisch geprüft.
+
+Testumfang:
+
+- 7 unterschiedliche Durchschnittsgeschwindigkeiten.
+- 11 unterschiedliche Versuchsdauern.
+- 3 Bewegungsarten.
+- 11 Prüfzeitpunkte pro Bewegungsszenario.
+
+Gesamtumfang:
+
+7 * 11 * 3 * 11 = 2541 Prüfdurchläufe
+
+Überprüfte Eigenschaften:
+
+- Korrekter Startpunkt.
+- Exakter aktueller Endpunkt.
+- Höchstens 301 Graphpunkte.
+- Genau ein Punkt bei Simulationszeit null.
+- Korrekte Anzahl der Punkte am Versuchsende.
+- Feste zeitliche Abtastung von 0,05 Sekunden.
+- Streng ansteigende Zeitkoordinaten.
+- Keine doppelten Zeitpunkte.
+- Keine Vorauszeichnung zukünftiger Wegwerte.
+- Monotoner Wegverlauf innerhalb numerischer Toleranzen.
+- Übereinstimmung mit unabhängigen mathematischen
+  Referenzwerten.
+
+Bestätigtes Testergebnis:
+
+2541 von 2541 Prüfdurchläufen bestanden.
+
+Für diese Prüfung wurde keine zusätzliche permanente
+Testdatei angelegt.
+
+Der Test überprüft die Graphpunktberechnung, nicht die
+grafische Darstellung, die tatsächliche Bildwiederholrate
+oder die instrumentell gemessene Zeitgenauigkeit.
+
+### Abschliessende technische Kontrollen
+
+Verwendete Befehle:
+
+python -m py_compile main.py motion.py visualization.py test_motion.py
+
+python -m unittest -v test_motion
+
+git status -sb
+
+git diff --check
+
+Alle sechs abschliessenden Kontrollpunkte wurden
+vom Studierenden als erfolgreich bestätigt.
+
+Die Standardkonfiguration wurde wiederhergestellt:
+
+- Durchschnittsgeschwindigkeit: 5 m/s.
+- Versuchsdauer: 10 s.
+- Bewegungsart: uniform.
+
+## Technische Schwierigkeiten und Lösungen
+
+### Problem 1 – Fehlende Bewegung bei minimalen Versuchsparametern
+
+Bei der grafischen Überprüfung von Test A war keine
+Bewegung sichtbar.
+
+Zur Fehlerdiagnose wurde der tatsächlich gespeicherte
+Programmcode mit folgendem Befehl überprüft:
+
+cat main.py
+
+Dabei wurde festgestellt, dass die Konstante
+GRAPH_SAMPLES_PER_SECOND fehlte.
+
+Die Konstante war vermutlich beim Ersetzen des
+Abschnitts mit den Versuchseinstellungen versehentlich
+entfernt worden. Die vorherige Änderungsanleitung
+grenzte den zu ersetzenden Abschnitt nicht ausreichend
+eindeutig ab.
+
+Ohne diese Konstante kann die Graphpunktberechnung
+bei positiver Simulationszeit nicht ausgeführt werden.
+
+Lösung:
+
+- Fehlende Konstante erneut eingefügt.
+- Datei gespeichert.
+- Programm erneut gestartet.
+- Alle sieben Kontrollpunkte von Test A erfolgreich
+  überprüft.
+
+Bei den nachfolgenden Tests wurden ausschliesslich
+die drei eigentlichen Versuchseinstellungen verändert.
+
+### Problem 2 – Formatierungshinweis bei Git
+
+Bei der abschliessenden Kontrolle mit git diff --check
+erschien folgende Meldung:
+
+visualization.py:783: new blank line at EOF.
+
+Ursache war eine zusätzliche Leerzeile am Dateiende.
+
+Die überflüssige Leerzeile wurde entfernt.
+Der abschliessende einfache Zeilenumbruch blieb erhalten.
+
+Die erneute Git-Kontrolle verlief erfolgreich.
+
+Es handelte sich um einen Formatierungshinweis und
+nicht um einen funktionalen Programmfehler.
+
+## Später zu erarbeitende Konzepte
+
+- Zeitliche Abtastung kontinuierlicher Bewegungsverläufe.
+- Konstanten zur zentralen Parametrisierung.
+- Listen als geordnete Datensammlungen.
+- Tupel als Koordinatenpaare.
+- Leere und einpunktige Listen.
+- append() zum Ergänzen von Listenelementen.
+- while-Schleifen und Schleifenbedingungen.
+- Ganzzahlige Abtastindizes.
+- Vergleichsoperatoren < und <=.
+- Zugriff auf Listenelemente über Indizes.
+- Negative Indizes und Zugriff mit [-1].
+- len() und range().
+- Entpacken von Tupeln.
+- Vorzeitiger Funktionsabbruch mit return.
+- Liniensegmente als grafische Kurvenapproximation.
+- Umrechnung physikalischer Werte in Pixelkoordinaten.
+- Zusammenhang zwischen Weg-Zeit-Graph und Geschwindigkeit.
+- Synchronisation mehrerer Darstellungsbereiche.
+- Erweiterung bestehender Funktionsschnittstellen.
+- Übergabe von Listen zwischen Funktionen und Modulen.
+- Gleitkommazahlen und numerische Toleranzen.
+- assert-Anweisungen und math.isclose().
+- Systematische Prüfung kombinierter Eingabeparameter.
+- Unterschied zwischen mathematischen Modelltests,
+  Graphpunktprüfungen und visuellen Funktionskontrollen.
+- Fehlerdiagnose anhand tatsächlich gespeicherter Dateien.
+- Git-Differenzen und Formatierungskontrollen.
+
+## Abgrenzung des Funktionsumfangs
+
+### Implementiert und überprüft
+
+- Zeitbasierte Bewegungsanimation.
+- Dynamisches Weg-Zeit-Diagramm.
+- Parametrisierte Graphpunktberechnung.
+- Synchrone Darstellung von Bewegungsobjekt,
+  Graph und aktuellen Messwerten.
+- Einheitliche Farbzuordnung.
+- Hervorhebung der aktuellen Kurvenspitze.
+- Automatisches Versuchsende.
+- Unveränderte Darstellung nach Versuchsende.
+
+### Weiterhin geplant
+
+- Interaktive Simulationssteuerung mit Start, Pause,
+  Weiter und Reset (Schritt 6).
+- Aktive Bewegungsauswahl und Schieberegler (Schritt 7).
+- Speicherung abgeschlossener Versuche und
+  Vergleichsmodus (Schritt 8).
+
+Das Geschwindigkeit-Zeit-Diagramm bleibt eine optionale
+Erweiterung bei ausreichendem Arbeitsbudget.
+
+## 5.5 – Dokumentation und Versionierung
+
+Abschliessende technische Funktionskontrollen:
+12.12.2026.
+
+Die KI-Nutzung wird separat in KI_Deklaration.md
+dokumentiert.
+
+Vorgesehener Git-Commit:
+
+Implement synchronized distance-time graph
+
+Technische Implementierung und Funktionskontrollen:
+abgeschlossen.
+
+Dokumentation, abschliessender Git-Commit, GitHub-Push
+und Repository-Kontrolle erfolgen in Schritt 5.5.
+
+Die erfolgreiche Versionierung wird nach ihrer
+tatsächlichen Durchführung bestätigt.
+
+---
+
+
 # Aktuelle Softwarearchitektur
 
 ## main.py
 
-Zentrale Programmsteuerung, Zeitmessung, Bewegungsanimation und
-Verbindung zwischen physikalischem Modell und grafischer Darstellung.
+Zentrale Programmsteuerung, Zeitmessung, Bewegungsanimation,
+Berechnung der Graphpunkte und Verbindung zwischen
+physikalischem Modell und grafischer Darstellung.
 
 ## motion.py
 
@@ -869,7 +1362,8 @@ wiederverwendbare Berechnungsfunktionen.
 ## visualization.py
 
 Grafische Darstellung, Layout, Zeichenfunktionen,
-Koordinatenumrechnung und Bedienelemente.
+Koordinatenumrechnung, dynamische Weg-Zeit-Graphen
+und Bedienelemente.
 
 ## test_motion.py
 
@@ -894,7 +1388,6 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 
 # Weitere Entwicklungsschritte
 
-5. Dynamisches Weg-Zeit-Diagramm
 6. Simulationssteuerung
 7. Bewegungsauswahl und Parametersteuerung
 8. Vergleichsmodus

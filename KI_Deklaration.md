@@ -1205,6 +1205,17 @@ Vorgesehener Commit: `Implement time-based motion animation`.
 Commit und GitHub-Push sind bei Erstellung dieser Ergänzung noch
 nicht bestätigt. Ein späterer Nachtrag dokumentiert die Bestätigung.
 
+Nachtrag vom 12.12.2026 (Schritt 5): Der Studierende übermittelte
+die Ausgabe von git log -1 --oneline mit Commit 48440e6,
+HEAD -> main und origin/main. Damit stimmen der lokale Commit
+und der zuletzt bekannte Remote-Tracking-Branch überein.
+Die separate Aktualisierung, der Commit und der Push des
+Entwicklungsprotokolls wurden mit der Bestätigung von 5.1 B
+als erfolgreich gemeldet. Eine erneute unabhängige Live-Abfrage
+des GitHub-Repositorys durch die KI erfolgte nicht.
+Die aktuelle main.py nach Schritt 4 wurde zu Beginn von Schritt 5
+als Datei bereitgestellt und zur Weiterentwicklung verwendet.
+
 ---
 
 ## Anhang: Vollständiger Hauptprompt zu Schritt 4
@@ -1907,3 +1918,347 @@ Priorisiere:
 Arbeite maximal sorgfältig, gründlich und pragmatisch.
 
 Beginne jetzt mit der Planung von Schritt 4 und anschliessend dem ersten konkreten, ausführbaren Teilschritt zur Implementierung der Bewegungsanimation.
+
+---
+
+# Schritt 5 – Dynamisches Weg-Zeit-Diagramm
+
+## Quelle
+
+- Werkzeug: ChatGPT (OpenAI), https://chatgpt.com/
+- Datum: 12.12.2026
+- Entwicklungs-Chat zu BewegungsLabor – Schritt 5/10 im Projekt
+  «Modul Projekt Applikation».
+- Hauptprompt: hochgeladener Übergabeprompt (Originalwortlaut im Anhang).
+- Arbeitsgrundlage: zu Beginn bereitgestellte vier Python-Dateien,
+  KI-Deklaration und korrigiertes Entwicklungsprotokoll.
+
+## KI-generierte Programmteile
+
+### main.py
+
+- Konstante `GRAPH_SAMPLES_PER_SECOND = 20`.
+- Funktion `create_graph_points(elapsed, position, v0, a)`:
+  Startpunkt, feste zeitliche Abtastung mittels ganzzahligem Index
+  und while-Schleife, Berechnung mit `motion.distance()`, Ergänzung
+  des exakten aktuellen Endpunkts und Rückgabe der Liste von Tupeln.
+- Vollständige aktualisierte Fassung von `draw()`: Ergänzung des
+  Aufrufs von `create_graph_points()` und Übergabe der Graphpunktliste
+  als achtes Argument an `vis.draw_layout()`; bisherige Zeit- und
+  Positionsberechnung übernommen.
+- Wiederherstellung der fehlenden Abtastkonstante bei der Fehlerbehebung.
+
+### visualization.py
+
+- Neue Funktion `draw_graph(motion_key, graph_points)` mit Behandlung
+  leerer Listen, Verbindung aufeinanderfolgender Punkte über die
+  vorhandenen Koordinaten- und Linienfunktionen (3 Pixel Linienbreite)
+  sowie Darstellung des letzten Punkts (9 Pixel Durchmesser).
+- Anpassung von `draw_diagram(motion_key, graph_points)`:
+  zusätzliche Übergabe der Graphpunkte und Aufruf von `draw_graph()`
+  anstelle des statischen Startpunkts.
+- Aktualisierte Fassung von `draw_layout()` mit zusätzlichem Parameter
+  `graph_points` und Weitergabe an `draw_diagram()`.
+- Aktualisierung des Statushinweises in `draw_header()`.
+
+### Vorübergehende Codeblöcke und Tests
+
+- Statische Referenzpunkte und vorläufiger Aufruf von `draw_diagram()`
+  für die isolierte grafische Prüfung in Schritt 5.2; danach entfernt.
+- Vorübergehende Versuchseinstellungen für die manuellen Tests.
+- Terminalbefehle zur Syntaxkontrolle und punktuellen Funktionsprüfung.
+- Einmaliges automatisiertes Terminal-Testskript für 2541 Durchläufe
+  der Graphpunktberechnung, einschliesslich unabhängiger normierter
+  mathematischer Referenzformeln, assert-Anweisungen und math.isclose().
+  Keine neue permanente Testdatei angelegt. Das Skript ist im
+  Entwicklungs-Chat in der Antwort zu Schritt 5.4 C dokumentiert.
+
+Die bestehenden Dateien motion.py und test_motion.py wurden gemäss
+bestätigtem Entwicklungsablauf nicht verändert. Der übrige Programmcode
+stammt aus den bereits deklarierten Entwicklungsschritten.
+
+## Weitere KI-Unterstützung
+
+- Planung der Teilschritte und Wahl einer Abtastweite von 0,05 s.
+- Konzeption der Schnittstellen zwischen Programmsteuerung und Grafik.
+- Erstellung grafischer Referenzvorschauen und interaktiver Checklisten
+  im Chat; diese sind keine Bestandteile der Python-Applikation.
+- Ausarbeitung mathematischer Sollwerte und systematischer Testfälle.
+- Fehlerdiagnose anhand der tatsächlich gespeicherten main.py.
+- Anleitung zur Behebung eines Git-Formatierungshinweises.
+- Erstellung des Eintrags für das Entwicklungsprotokoll und dieser
+  KI-Deklaration; Anleitung zur Versionierung.
+
+## Technische und fachliche Quellen
+
+Primäre Quelle aller neuen Codeblöcke: ChatGPT (OpenAI),
+https://chatgpt.com/, Entwicklungs-Chat zu Schritt 5/10 vom 12.12.2026.
+Die KI verwendete den bereits vorhandenen Programmcode als Grundlage.
+
+- py5, Version 0.10.12a0, bereits in Schritt 3 deklariert:
+  https://py5coding.org/
+- Python-Standardbibliothek: math (isclose im einmaligen Testskript),
+  unittest (bestehende Modelltests), time (bestehende Zeitmessung).
+  Bereits in früheren Schritten verwendete technische Referenzen:
+  https://docs.python.org/3/library/math.html
+  https://docs.python.org/3/library/unittest.html
+  https://docs.python.org/3/library/time.html
+- Fachliche Grundlage: Bewegungsgleichungen bei konstanter
+  Beschleunigung aus Schritt 2 und 3. Das Diagramm approximiert
+  den kontinuierlichen Wegverlauf durch kurze Liniensegmente.
+- PHSG: Bewertungsraster Kompetenznachweis Modul Projekt Applikation
+  (insbesondere Funktionalität, Outcome, Architektur und Versionierung),
+  01_input_kickoff_hs26.pdf sowie 02-01_LNW_hs1.pdf, S. 3
+  (Deklaration von KI-generiertem Code mit Prompt und Quelle).
+
+In Schritt 5 wurden keine zusätzlichen Fremdbibliotheken installiert.
+Eine externe Webrecherche oder direkte Übernahme externer Codeschnipsel
+ist für diesen Entwicklungsschritt nicht dokumentiert. Die genannten
+Bibliotheks-URLs sind technische Referenzen, keine Behauptung einer
+neuen Recherche in diesem Chat.
+
+## Tatsächlich verwendete Prompts und Eingaben
+
+Der vollständige Original-Hauptprompt steht im Anhang zu Schritt 5.
+Die nachfolgenden textlichen Folgeeingaben werden im Wortlaut
+wiedergegeben (reine Darstellungsformatierung teilweise entfernt).
+Technische Ausgaben werden in chronologischer Folge separat aufgeführt.
+
+1. «2 dinge: in welchem Projekt befindet sich dieser chat? ich habe das entwicklunsprotokoll aktualisiert und lade dir die entsprechende Datei hier nochmals hoch.»
+
+   Dazu wurde die korrigierte ENTWICKLUNGSPROTOKOLL.md hochgeladen.
+   Anschliessend wurden die folgenden Terminal-Ausgaben übermittelt
+   (Shell-Prompt mit lokalem Benutzernamen und Rechnername weggelassen):
+
+   ```text
+   git status -sb
+   ## main...origin/main
+    M ENTWICKLUNGSPROTOKOLL.md
+
+   git log -1 --oneline
+   48440e6 (HEAD -> main, origin/main) Implement time-based motion animation
+   ```
+
+2. «Führe mich ab hier weiter durch die einzelnen Schritte»
+
+3. «Teilschritt 5.1 B erfolgreich abgeschlossen. Alle vier Kontrollpunkte erfüllt. Weiter mit 5.1 C.»
+
+4. «Teilschritt 5.1 C erfolgreich abgeschlossen. Alle sieben Kontrollpunkte erfüllt. Weiter mit Schritt 5.2.»
+
+5. «Teilschritt 5.2 erfolgreich abgeschlossen. Alle zehn Kontrollpunkte erfüllt. Weiter mit Schritt 5.3.»
+
+6. «Teilschritt 5.3 erfolgreich abgeschlossen. Alle 13 Kontrollpunkte erfüllt. Weiter mit Schritt 5.4.»
+
+7. «5.4 B – Überprüfung der minimalen und maximalen Versuchsparameter sowie der Rundungsfälle»
+
+8. «bei **Funktionskontrolle A** ist keine Bewegung sichtbar»
+
+9. «Messwerte stimmen. ausgabe:»
+
+   Anschliessend übermittelte der Studierende den vollständigen
+   tatsächlich gespeicherten Inhalt von main.py. Die Konstante
+   GRAPH_SAMPLES_PER_SECOND fehlte, während create_graph_points()
+   weiterhin auf diese Konstante zugriff. Die vollständige Codeausgabe
+   ist im Entwicklungs-Chat enthalten und wird hier zusammengefasst.
+
+10. «Fehler erfolgreich behoben. Alle sieben Kontrollpunkte von Test A erfüllt. Weiter mit Test B.»
+
+11. «Test B erfolgreich abgeschlossen. Alle neun Kontrollpunkte erfüllt. Weiter mit Test C – Rundungsfall.»
+
+12. «Test C erfolgreich abgeschlossen. Alle zehn Kontrollpunkte erfüllt. Weiter mit der Nachkontrolle und Wiederherstellung der Standardkonfiguration.»
+
+13. «Nachkontrolle und Wiederherstellung erfolgreich abgeschlossen. Alle sieben Kontrollpunkte erfüllt. Schritt 5.4 B vollständig abgeschlossen. Weiter mit Schritt 5.4 C.»
+
+   Bei der folgenden technischen Kontrolle wurde diese Terminal-Ausgabe
+   übermittelt (Shell-Prompt weggelassen):
+
+   ```text
+   git diff --check
+   visualization.py:783: new blank line at EOF.
+   ```
+
+14. «Teilschritt 5.4 C erfolgreich abgeschlossen. Alle sechs Kontrollpunkte erfüllt. Alle 13 Modelltests und 2'541 Graphpunkt-Prüfdurchläufe bestanden. Weiter mit Schritt 5.5 – Dokumentation und Versionierung.»
+
+15. «Teilschritt 5.5 A erfolgreich abgeschlossen. Alle sieben Kontrollpunkte erfüllt. Weiter mit Teilschritt 5.5 B – KI-Deklaration.»
+
+Die bis zur Erstellung dieser Ergänzung vorliegenden Folgeprompts
+sind damit erfasst. Spätere Eingaben zu Versionierung und Übergabe
+sind bei Bedarf nachzutragen.
+
+## Eigene Durchführung und bestätigte Funktionskontrollen
+
+Der Studierende übernahm die vorgeschlagenen Änderungen in PyCharm,
+speicherte die Dateien, führte die Funktionskontrollen lokal aus,
+änderte vorübergehend die Versuchsparameter und stellte die
+Standardkonfiguration wieder her.
+
+Ausdrücklich bestätigte Ergebnisse:
+
+- 5.1 B: vier Kontrollpunkte einschliesslich Dokumentationssicherung
+  von Schritt 4 erfüllt.
+- 5.1 C: sieben Kontrollpunkte zur Graphpunktfunktion erfüllt.
+- 5.2: zehn Kontrollpunkte der grafischen Darstellung erfüllt.
+- 5.3: 13 Kontrollpunkte zur Synchronisation erfüllt.
+- 5.4 A: keine gesonderte vollständige Bestätigung der 19 Punkte
+  im verfügbaren Chatverlauf. Gleichförmige Standardbewegung in 5.3
+  und Nachkontrolle der verzögerten Standardbewegung bestätigt.
+- 5.4 B: Test A (2 m/s, 5 s, uniform) nach Fehlerbehebung 7/7;
+  Test B (8 m/s, 15 s, accelerated) 9/9; Test C (7 m/s, 9 s,
+  decelerated) 10/10; Nachkontrolle und Wiederherstellung 7/7.
+- 5.4 C: Syntax aller vier Python-Dateien erfolgreich;
+  13/13 bestehende Modelltests bestanden; 2541/2541 Durchläufe
+  des einmaligen Graphpunkt-Terminaltests bestanden; Git-Status
+  und git diff --check nach Korrektur erfolgreich; Standardwerte
+  5 m/s, 10 s, uniform bestätigt.
+- 5.5 A: sieben Kontrollpunkte zur Ergänzung des Entwicklungsprotokolls
+  bestätigt.
+
+Die 2541 Graphpunkt-Prüfdurchläufe umfassen 77 Parameterkombinationen,
+je drei Bewegungsarten und elf Zeitpunkte. Sie prüfen den Ursprung,
+den exakten Endpunkt, Punktanzahl, zeitliche Abtastung, Reihenfolge,
+Monotonie innerhalb numerischer Toleranzen und die Übereinstimmung
+mit mathematischen Referenzwerten. Die 13 bestehenden Modelltests
+umfassen weiterhin 231 Bewegungsszenarien. Die Ergebnisse beruhen auf
+den ausdrücklichen Rückmeldungen des Studierenden zur lokalen Ausführung.
+Es wurden keine instrumentellen Messungen der Bildwiederholrate oder
+Zeitgenauigkeit durchgeführt. Die grafische Darstellung wurde manuell
+geprüft; die abschliessenden vollständigen Fassungen von main.py und
+visualization.py wurden bis zu dieser Deklaration nicht erneut als
+Dateien hochgeladen.
+
+## Technische Schwierigkeiten und Fehlerbehebung
+
+Beim Test mit minimalen Versuchsparametern war keine Bewegung sichtbar.
+Die KI analysierte die tatsächlich gespeicherte main.py und identifizierte
+die fehlende Konstante GRAPH_SAMPLES_PER_SECOND. Sie war vermutlich beim
+Ersetzen der Versuchseinstellungen versehentlich entfernt worden; die
+KI-Anleitung hatte den zu ersetzenden Bereich nicht eindeutig genug
+abgegrenzt. Nach Wiederherstellung der Konstante bestätigte der
+Studierende sämtliche sieben Kontrollpunkte von Test A. Danach wurden
+nur noch die drei eigentlichen Versuchseinstellungen geändert.
+
+Git meldete am Ende von visualization.py eine zusätzliche Leerzeile
+(new blank line at EOF). Diese wurde gemäss Anleitung entfernt.
+Die abschliessende Kontrolle wurde als erfolgreich bestätigt.
+
+## Abgrenzung und Versionierung
+
+Implementiert und geprüft: zeitbasierte Bewegungsanimation,
+synchron wachsender Weg-Zeit-Graph mit sichtbarem Endpunkt und festen
+Achsen, automatische Begrenzung auf die Versuchsdauer. Die aktive
+Simulationssteuerung, Bewegungsauswahl, Schieberegler und Vergleichslogik
+folgen in späteren Schritten. Ein optionales Geschwindigkeit-Zeit-Diagramm
+ist nicht implementiert.
+
+Vorgesehener Commit: `Implement synchronized distance-time graph`.
+Die technische Implementierung und die bestätigten Funktionskontrollen
+sind abgeschlossen. Der abschliessende Commit, Push und die Kontrolle
+des Repository-Inhalts von Schritt 5 stehen bei Erstellung dieser
+Deklaration noch aus. Die KI-Deklaration von Schritt 1 bleibt gemäss
+bisheriger Planung anhand des ursprünglichen Chats zu vervollständigen.
+
+---
+
+## Anhang: Vollständiger Hauptprompt zu Schritt 5
+
+Der nachfolgende Text entspricht dem tatsächlichen fachlichen Hauptprompt
+aus der hochgeladenen Textdatei. Nach dem abschliessenden Satz enthaltene
+unbeabsichtigte Bedienoberflächen- und Sitzungsdaten gehören nicht zum
+Hauptprompt und werden aus Datenschutzgründen nicht übernommen.
+
+BewegungsLabor – Schritt 5/10
+Wir setzen die Entwicklung des Projekts «BewegungsLabor – Drei Bewegungsarten im Weg-Zeit-Diagramm» für den Leistungsnachweis Projekt Applikation der PHSG (HS26) gemäss der aktualisierten 10-Stunden-Masterplanung fort.
+1. Projektziel und verbindliche Arbeitsweise
+Interaktive, fachlich korrekte, optisch hochwertige und stabile Lernapplikation für Natur und Technik (NaTech 7, Sekundarstufe I). Drei Bewegungsarten werden mittels eines einzelnen animierten Objekts und eines synchron entstehenden Weg-Zeit-Diagramms untersucht. Durch Veränderung von Durchschnittsgeschwindigkeit und Versuchsdauer sollen Lernende selbstständig experimentieren und Bewegungsverläufe vergleichen können.
+
+Die Projektanweisungen im ChatGPT-Projekt sind verbindlich. Entwicklung und spätere Lernphase strikt trennen. Führe mich in kleinen konkreten Teilschritten durch PyCharm. Gib jeweils Ziel, genaue Handlungsanweisungen, direkt einsetzbaren Code bzw. eindeutig platzierte Änderungen und klare Funktionskontrollen. Warte nach jedem Teilschritt auf meine Rückmeldung. Keine ausführlichen Codeerklärungen, Verständnisfragen oder Lernaufgaben während der Entwicklung. Halte die Architektur einfach, modular und parametrisiert. Dokumentiere am Ende des Hauptschritts die tatsächlich implementierten und getesteten Teile, Entscheidungen, Herausforderungen und später zu erarbeitenden Konzepte in ENTWICKLUNGSPROTOKOLL.md sowie die KI-Nutzung separat in KI_Deklaration.md mit Originalprompts und Quellen.
+2. Aktueller Entwicklungsstand
+- Schritt 1: Entwicklungsumgebung abgeschlossen; macOS, PyCharm 2025.2.3, Python 3.14.0, Java 19.0.1, py5 0.10.12a0, .venv, Projektordner PythonProject2, Git/GitHub und .gitignore eingerichtet. Keine weitere Installation erforderlich.
+- Schritt 2: Physikalisches Modell und acht ursprüngliche Tests abgeschlossen. Commit: Implement physics motion model and automated tests.
+- Schritt 3: Parametrisierung des Modells, fünf zusätzliche Testmethoden, grafisches Grundlayout und Anbindung abgeschlossen. Commit: Implement configurable motion model and graphical base layout. GitHub-Push und Repository-Kontrolle bestätigt.
+- Schritt 4: Zeitbasierte Bewegungsanimation implementiert; alle lokalen Funktionskontrollen erfolgreich bestätigt. Abschluss der Versionierung vor Verwendung dieses Prompts überprüfen. Vorgesehener Commit: Implement time-based motion animation. Falls ich in der neuen Nachricht den erfolgreichen Commit und Push bestätige, aktualisiere bei der nächsten Dokumentationsrevision die ausstehenden Einträge von Schritt 4 entsprechend. Behaupte keine nicht bestätigte Versionierung.
+Schritt 4: 8 Funktionskontrollen der gleichförmigen Animation, alle drei Bewegungsarten, 19 Checklistenpunkte bei variablen Parametern und 8 abschliessende Funktionskontrollen bestanden. Syntaxkontrolle aller vier Python-Dateien sowie alle 13 Modelltests bestanden. Die 13 Modelltests umfassen alle 77 Parameterkombinationen bzw. 231 Bewegungsszenarien. Es gibt keine persistenten automatisierten Animationstests und keine instrumentellen Zeitmessungen. Standardkonfiguration nach Tests wiederhergestellt: 5 m/s, 10 s, uniform. Die Tests erfolgten lokal laut meinen Rückmeldungen.
+
+Zusätzliche manuelle Testfälle: uniform 2 m/s, 5 s, 10 m, Endgeschwindigkeit 2 m/s; accelerated 8 m/s, 15 s, 120 m, Endgeschwindigkeit 16 m/s; decelerated 7 m/s, 9 s, 63 m, Endgeschwindigkeit 0 m/s. Alle bestanden.
+3. Verbindliche Dateien und Schnittstellen
+Die aktuellen lokalen Dateien main.py, motion.py, visualization.py, test_motion.py, ENTWICKLUNGSPROTOKOLL.md und KI_Deklaration.md werden mit diesem Prompt bereitgestellt. Verwende diese Dateien als massgebliche Quelle; prüfe insbesondere die aktuelle main.py, da die vor Schritt 4 hochgeladene Version noch keine Animation enthielt. Falls eine tatsächlich benötigte Datei fehlt, fordere gezielt diese Datei an. Keine Rekonstruktion oder Überschreibung auf Verdacht.
+
+Drei eigentliche Programmdateien: main.py (Steuerung, Zeit, Zustand, später Mausinteraktion), motion.py (physikalische Berechnung), visualization.py (grafische Darstellung). test_motion.py enthält Modelltests. Keine unnötigen weiteren Programmdateien oder Bibliotheken. README.md und requirements.txt erst in Schritt 10.
+main.py nach Schritt 4
+Versuchseinstellungen: average_speed = motion.MOTIONS["uniform"]["v0"], duration = motion.SIMULATION_DURATION, selected_motion = "uniform", motions = motion.create_motions(average_speed, duration).
+
+Zustand: elapsed_time = 0.0, start_time = None. Import from time import monotonic. settings() setzt Fenstergrösse, setup() initialisiert Titel, Schrift und frame_rate(30).
+
+update_simulation_time() setzt beim ersten draw() den Startzeitpunkt, berechnet elapsed_time = min(current_time - start_time, duration) und kehrt bei elapsed_time >= duration frühzeitig zurück. Der automatische Start ist vorläufig, bis Schritt 6 die reguläre Steuerung einführt.
+
+draw() ruft zunächst update_simulation_time() auf, liest v0 und a aus motions[selected_motion], berechnet total_distance = average_speed * duration sowie position = motion.distance(elapsed_time, v0, a) und speed = motion.velocity(elapsed_time, v0, a). Position wird mit min(position, total_distance) begrenzt und am Versuchsende exakt auf total_distance gesetzt. Anschliessend werden die sieben Werte an vis.draw_layout(selected_motion, average_speed, duration, elapsed_time, position, speed, total_distance) übergeben. Die physikalische Endgeschwindigkeit bleibt sichtbar. Keine automatische Wiederholung.
+motion.py – unverändert weiterverwenden
+SIMULATION_DURATION = 10.0, TRACK_LENGTH = 50.0, START_POSITION = 0.0 repräsentieren Standardbedingungen. MOTIONS ist ein Dictionary mit uniform, accelerated, decelerated und je name, v0, a. Funktionen: effective_time(t, v0, a), distance(t, v0, a), velocity(t, v0, a), create_motions(average_speed, duration). Letztere erzeugt ein neues Dictionary und validiert positive endliche Eingaben. effective_time begrenzt negative Zeitwerte und berücksichtigt Stillstand bei Verzögerung; negative Anfangsgeschwindigkeiten werden abgelehnt. Die Versuchsdauer wird in main.py begrenzt, nicht in motion.py.
+visualization.py – bisheriges grafisches Layout erhalten
+1200 × 680 Pixel, heller Hintergrund, linke Spalte 772 Pixel, rechte Spalte 360 Pixel. Feste Skalen: Strecke 0–120 m, Zeitachse 0–15 s, Wegachse 0–120 m, optionale Geschwindigkeitsachse 0–20 m/s. Farben: uniform #1D4ED8 (Blau), accelerated #0F766E (Petrolgrün), decelerated #B45309 (Bernstein). Bewegungsobjekt Kreis mit 26 px Durchmesser.
+
+Konstanten: WINDOW_WIDTH, WINDOW_HEIGHT, MIN_SPEED=2, MAX_SPEED=8, MIN_DURATION=5, MAX_DURATION=15, MAX_DISTANCE=120, MAX_TIME=15, MAX_VELOCITY=20. Diagrammfläche PLOT_X1, PLOT_X2, PLOT_Y1=352, PLOT_Y2=604. Koordinatenfunktionen track_x(position), plot_x(time), plot_y(distance). Hilfsfunktionen setup_visualization(), draw_text(), draw_line(), draw_circle(), draw_box(), draw_panel(), draw_button(), format_value().
+
+Darstellungsfunktionen draw_header(), draw_track(motion_key, position, total_distance), draw_diagram(motion_key), draw_motion_selection(selected_motion), draw_slider(), draw_settings(average_speed, duration), draw_controls(), draw_measurements(elapsed, position, speed), draw_comparison(), draw_layout(motion_key, average_speed, duration, elapsed, position, speed, total_distance). Das Diagramm enthält bisher Achsen, Raster, Achsenbeschriftungen, inaktive Diagrammumschaltung und einen statischen Startpunkt. Die restlichen Bedienelemente sind noch inaktiv. Die Kopfzeile lautet «Layoutvorschau - Bedienung noch inaktiv».
+4. Verbindliches physikalisches Konzept
+Einstellbare Durchschnittsgeschwindigkeit 2–8 m/s, Standard 5 m/s, Schrittweite 1 m/s. Versuchsdauer 5–15 s, Standard 10 s, Schrittweite 1 s. Gesamtweg = Durchschnittsgeschwindigkeit × Versuchsdauer (10–120 m).
+
+Für Dauer T und Durchschnittsgeschwindigkeit v_avg:
+- uniform: v0 = v_avg, a = 0.
+- accelerated: v0 = 0, a = 2 × v_avg / T.
+- decelerated: v0 = 2 × v_avg, a = −2 × v_avg / T.
+Alle drei legen bei identischen Bedingungen denselben Gesamtweg in derselben Zeit zurück. Keine negativen Geschwindigkeiten oder Richtungswechsel. Gleichförmige Bewegung: linearer Graph; beschleunigte Bewegung: nach oben gekrümmte Parabel; verzögerte Bewegung: nach unten gekrümmte, weiterhin monoton steigende Parabel mit horizontaler Tangente am Ende. Momentane Geschwindigkeit entspricht der Steigung im Weg-Zeit-Diagramm.
+5. Aktueller Auftrag – Schritt 5: Dynamisches Weg-Zeit-Diagramm
+Arbeitsbudget: 60 Minuten (Planwert).
+
+Plane und implementiere einen synchron zur bestehenden Animation entstehenden Weg-Zeit-Graphen. Priorisiere die fachlich korrekte, gut sichtbare und flüssige Darstellung für alle drei Bewegungsarten und alle vorgesehenen Parameterkombinationen.
+
+Anforderungen:
+- Der Graph beginnt bei (0 s, 0 m) und wächst während der Animation ausschliesslich bis zur tatsächlich vergangenen Simulationszeit.
+- Die aktuelle Kurvenspitze entspricht exakt dem gleichzeitig angezeigten Weg und der Zeit des Bewegungsobjekts; keine sichtbare Verzögerung und keine Vorauszeichnung des zukünftigen Kurvenverlaufs.
+- Physikalische Wegwerte ausschliesslich über die vorhandene Funktion motion.distance() bestimmen; keine zweite unabhängige Bewegungsformel in visualization.py.
+- Die vorhandene Zeitmessung mit monotonic() und der einmalige automatische Start bleiben bis Schritt 6 bestehen. Keine zusätzliche unabhängige Uhr für den Graphen.
+- Die festen Achsenskalen, Koordinatenfunktionen und Farben bleiben erhalten. Am Versuchsende bleibt der vollständige Graph sichtbar, ohne Verlängerung über die Versuchsdauer oder automatischen Neustart.
+- Bevorzugter technischer Ansatz (vor Implementierung anhand der tatsächlichen Dateien prüfen): eine kleine parametrisierte Funktion in main.py erzeugt aus der bestehenden physikalischen Berechnung Graphpunkte bis elapsed_time, z. B. durch eine feste zeitliche Abtastweite von 0,05 oder 0,1 s. Den aktuellen Endpunkt immer explizit mit der bereits berechneten position ergänzen, ohne doppelte Punkte. So ist die Kurve unabhängig von der tatsächlichen Bildwiederholrate reproduzierbar; maximal ca. 301 Punkte bei 0,05 s. Es ist auch eine einfachere gleichwertige Lösung zulässig, sofern sie begründet wird. Keine unnötige Speicherung pro Frame oder komplexe Klassen.
+- visualization.py erhält die vorbereiteten Punkte und zeichnet sie mittels plot_x() und plot_y(), mit ausreichend sichtbarer Linienbreite und konsistenter Farbe. Ein kleiner Punkt an der aktuellen Kurvenspitze ist sinnvoll, sofern er die Lesbarkeit verbessert. Die vorhandenen Achsen und das Raster bleiben bestehen. Prüfe die Schnittstellen von draw_layout() und draw_diagram() gemeinsam, damit kein erneuter Schnittstellenfehler entsteht.
+- Bei t=0 ist ausschliesslich der Startpunkt sichtbar; bei sehr kleinen Zeiten darf kein Fehler durch leere oder einpunktige Listen entstehen.
+- Die Architektur muss später Pause/Weiter/Reset und Vergleich abgeschlossener Graphen ermöglichen, ohne diese Funktionen jetzt schon umzusetzen.
+- Keine Änderungen am getesteten Modell und dessen Tests ohne konkreten Grund. Keine Aktivierung der Schieberegler oder Bewegungsauswahl, kein Vergleichsmodus, kein Geschwindigkeit-Zeit-Diagramm in Schritt 5. Der Status in der Kopfzeile darf minimal präzisiert werden (Animation und Graph aktiv, Bedienung noch inaktiv), falls sinnvoll.
+Funktionskontrollen und Referenzwerte
+Bei Standardbedingungen (5 m/s, 10 s, Gesamtweg 50 m):
+Bewegungsart	Weg bei 0 s	Weg bei 2 s	Weg bei 5 s	Weg bei 8 s	Weg bei 10 s
+uniform	0	10	25	40	50
+accelerated	0	2	12,5	32	50
+decelerated	0	18	37,5	48	50
+Alle Wegangaben in m. Alle drei Kurven beginnen im Ursprung und enden bei (10, 50), ohne dass das Diagramm nach 10 s weiterwächst. Prüfe mindestens die drei Standardbewegungen und die Extrembedingungen 2 m/s / 5 s (10 m) sowie 8 m/s / 15 s (120 m), möglichst auch 7 m/s / 9 s (63 m) für Rundungsfälle. Prüfe sichtbaren Verlauf, Endpunkt, Synchronität, Farben, Achsen und Lesbarkeit. Ein sichtbarer Messwert mit einer Nachkommastelle ist gerundet; Graphpunkte verwenden die ungerundeten Werte.
+
+Überlege gezielt, ob ein kleiner automatisierter Test der neuen Graphpunktberechnung sinnvoll und ohne zusätzliche Abhängigkeiten möglich ist. Behaupte nur tatsächlich ausgeführte Tests. Unterscheide Referenzwerte, lokale Bestätigungen und ggf. eigene Prüfungen. Stelle am Ende die Standardkonfiguration wieder her.
+6. Weitere verbindliche Funktionen und Zustandslogik (später)
+- Schritt 6: Start/Pause/Weiter über eine zustandsabhängige Schaltfläche, separater Reset, automatisches Ende. Einstellungen und Auswahl während laufendem oder pausiertem Versuch sperren.
+- Schritt 7: aktive Bewegungsauswahl, funktionsfähige Schieberegler mit ganzzahligen Werten, automatische Parameterberechnung. Kein dritter unabhängiger Regler, keine frei einstellbare Beschleunigung.
+- Schritt 8: maximal einen abgeschlossenen Versuch pro Bewegungsart innerhalb einer Versuchsreihe speichern; Vergleich ab zwei unterschiedlichen abgeschlossenen Bewegungsarten im vorhandenen Diagramm. Tatsächliche Parameteränderung startet neue Versuchsreihe und löscht Vergleichsdaten. Gewöhnlicher Reset setzt nur den aktuellen Versuch zurück und erhält abgeschlossene Versuche. Keine gleichzeitig bewegten Objekte, kein Spulen und keine unbegrenzte Speicherung.
+- Optionales Geschwindigkeit-Zeit-Diagramm nur bei ausreichendem Budget.
+7. Aktualisierte Masterplanung
+Gesamt 600 Minuten, Planwerte, keine erfassten Arbeitszeiten:
+1. Entwicklungsumgebung – 45 min – abgeschlossen.
+2. Physikalisches Modell – 45 min – abgeschlossen.
+3. Grafisches Grundlayout – 45 min plus 15 min Modellerweiterung – abgeschlossen.
+4. Bewegungsanimation – 45 min – technisch abgeschlossen; Versionierung separat bestätigen.
+5. Dynamisches Weg-Zeit-Diagramm – 60 min – aktuell.
+6. Simulationssteuerung – 60 min.
+7. Bewegungsauswahl und Parametersteuerung – 80 min.
+8. Vergleichsmodus – 70 min.
+9. Testing und Feinschliff – 60 min.
+10. Dokumentation und Abschluss – 75 min.
+8. Technische Hinweise
+Programmstart im PyCharm-Terminal: python main.py. Die Run-Funktion zeigte früher kein Fenster, Ursache nicht abschliessend geklärt. Git-Push über PyCharm: Git → Push (Terminal-Push verlangte früher Authentifizierung). Bei Schnittstellenproblemen gespeicherte Dateien mit cat oder grep kontrollieren; in Schritt 3 verursachte eine veraltete main.py mit vis.init_fonts() statt vis.setup_visualization() ein graues Fenster. Prüfe nach Änderungen die tatsächlich gespeicherten Dateien. macOS-Secure-Coding-Warnung war nicht die Fehlerursache.
+
+Syntax: python -m py_compile main.py motion.py visualization.py test_motion.py. Modelltests: python -m unittest -v test_motion (bisher 13 Methoden, OK).
+9. Abschluss von Schritt 5
+Alle Funktionskontrollen abschliessen, Modelltests und Syntaxkontrolle durchführen, Standardkonfiguration wiederherstellen. ENTWICKLUNGSPROTOKOLL.md und KI_Deklaration.md ergänzen (tatsächliche Prompts, Quellen, neue Programmteile, eigene Durchführung und bestätigte Testergebnisse; ggf. Versionierungsnachtrag von Schritt 4). Aussagekräftigen Commit erstellen, GitHub-Push und Repository-Inhalt überprüfen. Vollständigen Übergabeprompt für Schritt 6 erstellen.
+10. PHSG-Qualitätsanforderungen und offene Punkte
+Orientiere dich am hinterlegten Bewertungsraster (24 Punkte, Ziel 24/24) und den offiziellen Modulunterlagen. Funktionalität, Outcome, Interaktivität, Architektur, Versionierung, Checkpoint-Learnings, Präsentation und fachliche Sicherheit berücksichtigen. Die verbindliche Projekteingabe ist die Bewertungsreferenz; die nachträgliche Erweiterung um einstellbare Geschwindigkeit und Dauer begründen und gegebenenfalls einen Abänderungsantrag klären. Originale verbindliche Eingabe und konkretes Checkpoint-Feedback sind hier nicht vollständig vorhanden; keine Zustimmung oder Rückmeldung erfinden.
+
+Für Schritt 9: Zielmarkierung ggf. beschriften, Zustand klar anzeigen, Raster bei Projektion prüfen, Vergleichszähler/Legende verbessern, interaktive Koordinaten zentral definieren, Lesbarkeit bei Maximalwerten und Projektion prüfen. Für Schritt 10: README.md, requirements.txt, KI-Deklaration Schritt 1 anhand Originalchat vervollständigen, Gesamtprüfung und finale Sicherung; Mahara-Ansicht, GitHub-Link, Screenshots, ZIP mit aktuellem Code. PHSG nennt den 14.12.2026 im Bewertungsraster und 48 Stunden vor dem individuellen Prüfungstermin in den LNW-Unterlagen. Individuellen Termin und Abgabeprioritäten beachten, nicht aus dem Planbudget ableiten. Erst nach Fertigstellung des Programms separate Lernphase und Prüfungsvorbereitung am tatsächlich finalen Code.
+
+Beginne jetzt mit einer knappen, sorgfältigen Planung von Schritt 5 und anschliessend ausschliesslich dem ersten konkreten, ausführbaren Teilschritt. Halte dich an die bestehende Projektarbeitsweise.

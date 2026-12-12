@@ -262,7 +262,7 @@ def draw_header():
     )
 
     draw_text(
-        "Layoutvorschau - Bedienung noch inaktiv",
+        "Animation und Graph aktiv - Bedienung noch inaktiv",
         WINDOW_WIDTH - MARGIN, 73,
         SMALL_SIZE,
         INACTIVE_TEXT,
@@ -356,9 +356,39 @@ def draw_track(motion_key, position, total_distance):
 # 7. Weg-Zeit-Diagramm
 # ============================================================
 
-def draw_diagram(motion_key):
-    """Zeichnet das statische Diagramm mit Achsen und Raster."""
+def draw_graph(motion_key, graph_points):
+    """Zeichnet den Weg-Zeit-Graphen und seinen aktuellen Endpunkt."""
 
+    if not graph_points:
+        return
+
+    color = MOTION_COLORS[motion_key]
+
+    # Aufeinanderfolgende Graphpunkte verbinden
+    for index in range(1, len(graph_points)):
+        t1, s1 = graph_points[index - 1]
+        t2, s2 = graph_points[index]
+
+        draw_line(
+            plot_x(t1), plot_y(s1),
+            plot_x(t2), plot_y(s2),
+            color, 3
+        )
+
+    # Aktuellen Endpunkt hervorheben
+    last_time, last_distance = graph_points[-1]
+
+    draw_circle(
+        plot_x(last_time),
+        plot_y(last_distance),
+        9,
+        color
+    )
+
+
+
+def draw_diagram(motion_key, graph_points):
+    """Zeichnet das Weg-Zeit-Diagramm mit Achsen und Graph."""
     x, y, w, h = DIAGRAM_PANEL
 
     draw_panel(DIAGRAM_PANEL, "Diagramm")
@@ -453,13 +483,8 @@ def draw_diagram(motion_key):
         align=py5.RIGHT
     )
 
-    # Startpunkt des späteren Graphen
-    draw_circle(
-        plot_x(0),
-        plot_y(0),
-        9,
-        MOTION_COLORS[motion_key]
-    )
+    # Dynamischen Weg-Zeit-Graphen zeichnen
+    draw_graph(motion_key, graph_points)
 
 
 # ============================================================
@@ -728,8 +753,10 @@ def draw_comparison():
 # 13. Gesamte Benutzeroberfläche
 # ============================================================
 
+
 def draw_layout(motion_key, average_speed, duration,
-                elapsed, position, speed, total_distance):
+                elapsed, position, speed, total_distance,
+                graph_points):
     """Zeichnet die vollständige Benutzeroberfläche."""
 
     py5.background(BACKGROUND)
@@ -742,7 +769,7 @@ def draw_layout(motion_key, average_speed, duration,
         total_distance
     )
 
-    draw_diagram(motion_key)
+    draw_diagram(motion_key, graph_points)
 
     draw_motion_selection(motion_key)
 

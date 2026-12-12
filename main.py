@@ -18,6 +18,11 @@ selected_motion = "uniform"
 motions = motion.create_motions(average_speed, duration)
 
 
+# Zeitliche Auflösung des Weg-Zeit-Diagramms
+
+GRAPH_SAMPLES_PER_SECOND = 20
+
+
 # Simulationszustand
 
 elapsed_time = 0.0
@@ -56,7 +61,37 @@ def update_simulation_time():
     elapsed_time = min(current_time - start_time, duration)
 
 
+# Graphpunktberechnung
+
+def create_graph_points(elapsed, position, v0, a):
+    """Erzeugt Weg-Zeit-Punkte bis zur aktuellen Simulationszeit."""
+
+    points = [(0.0, motion.distance(0.0, v0, a))]
+
+    if elapsed <= 0:
+        return points
+
+    # Graphpunkte in festen zeitlichen Abständen berechnen
+    sample_index = 1
+
+    while sample_index / GRAPH_SAMPLES_PER_SECOND < elapsed:
+        sample_time = sample_index / GRAPH_SAMPLES_PER_SECOND
+
+        points.append(
+            (sample_time, motion.distance(sample_time, v0, a))
+        )
+
+        sample_index += 1
+
+    # Exakten aktuellen Endpunkt ergänzen
+    points.append((elapsed, position))
+
+    return points
+
+
+
 # Darstellung
+
 
 def draw():
     """Berechnet und zeichnet den aktuellen Simulationszustand."""
@@ -77,6 +112,11 @@ def draw():
     if elapsed_time >= duration:
         position = total_distance
 
+    # Graphpunkte bis zur aktuellen Simulationszeit berechnen
+    graph_points = create_graph_points(
+        elapsed_time, position, v0, a
+    )
+
     vis.draw_layout(
         selected_motion,
         average_speed,
@@ -84,8 +124,10 @@ def draw():
         elapsed_time,
         position,
         speed,
-        total_distance
+        total_distance,
+        graph_points
     )
+
 
 
 # Programmstart
