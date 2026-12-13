@@ -5117,3 +5117,1369 @@ Gib mir eine knappe Übersicht der konkret vorgesehenen Teilschritte.
 Beginne danach ausschliesslich mit dem ersten erforderlichen, direkt ausführbaren Teilschritt und warte anschliessend auf meine Rückmeldung.
 
 Beachte die verbindliche Arbeitsweise und die knappe verbleibende Abgabezeit.
+
+---
+
+# Schritt 9 – Testing und abschliessender Feinschliff
+
+## Quelle und Zeitraum
+
+- Werkzeug: ChatGPT (OpenAI), https://chatgpt.com/
+- Datum: 13.12.2026
+- Entwicklungs-Chat zu «BewegungsLabor – Schritt 9/10»
+- Grundlage: die vier hochgeladenen Python-Originaldateien nach Schritt 8,
+  die bisherigen Dokumentationsdateien, der übermittelte Hauptprompt,
+  die lokalen Git-Ausgaben und sieben tatsächliche macOS-Screenshots.
+
+## Umfang der KI-Unterstützung und KI-generierte Programmteile
+
+**motion.py (9.2):** Die KI identifizierte TRACK_LENGTH und START_POSITION
+als nicht mehr verwendete Konstanten und schlug ihre Entfernung sowie
+die Präzisierung des Kommentars zu SIMULATION_DURATION vor. Keine Änderung
+an den physikalischen Berechnungsfunktionen.
+
+**visualization.py (9.3–9.4):** KI-generierte Neufassung der Funktion
+draw_comparison() mit dynamischer Beschriftung. Die erste vorgeschlagene
+Fassung hätte bei gesperrtem Vergleich trotz mindestens zwei gespeicherter
+Arten fälschlich «Noch 1 Versuch» angezeigt. Die endgültige KI-generierte
+Fassung unterscheidet Vergleich aktiv, verfügbar, null gespeicherte Arten,
+eine gespeicherte Art und gesperrten Vergleich bei mindestens zwei Arten.
+Sie nutzt die bestehenden Übergabeparameter und verändert die
+Simulations- und Speicherlogik nicht.
+
+**visualization.py (abschliessende Reglerbereinigung):** Der Studierende
+schlug selbst vor, die vier kleinen Grenzwertbeschriftungen unter den
+beiden Reglern zu entfernen. Die KI identifizierte den betreffenden
+Codeblock in draw_slider() und lieferte die genaue Löschanweisung
+(zwei draw_text()-Aufrufe). Die Darstellung des aktuellen Werts und
+sämtliche Reglerfunktionen bleiben erhalten.
+
+**test_simulation.py (9.4):** Die neue Regressionstestdatei wurde
+vollständig von ChatGPT generiert, als Datei bereitgestellt und laut
+Bestätigung vom Studierenden in sein Projekt übernommen. Sie basiert
+auf den aktuellen Anwendungsdateien und dokumentierten Prüfumfängen
+der bisherigen Tests; die externen Originalskripte 7.4 und 8.4 lagen
+nicht vor. Keine wörtliche Zusammenführung dieser Originalskripte.
+
+KI-generierte Bestandteile der Datei:
+
+- load_module() zur isolierten Modulladung mit importlib.util;
+- Testklasse TestSimulation mit setUp(), click() und finish();
+- Mock für py5, kontrollierte Zeitquelle, patch.dict und patch.object;
+- test_time_and_completion(); test_series_lifecycle();
+- test_availability_and_comparison_labels(); test_all_saved_graphs();
+- test_partial_graph_and_coordinates(); test_mouse_and_sliders();
+- test_draw_dispatch_and_measurements(); test_diagram_and_legend();
+- mathematische Referenzwerte, Subtests und geometrische Prüfungen.
+
+main.py und test_motion.py wurden in Schritt 9 nicht geändert.
+
+Weitere KI-Unterstützung: Planung der Qualitätssicherung, Codeprüfung,
+Git-Anleitungen, visuelle und didaktische Screenshot-Analyse, schematische
+Darstellung der Beschriftungs- und Regleränderungen, Testanleitungen,
+interaktive Checklisten und Ergänzung der beiden Dokumentationsdateien.
+Die schematischen Chat-Abbildungen sind keine Bestandteile der Applikation.
+
+## Tatsächlich verwendete Folgeprompts und übermittelte Daten
+
+Die nachstehenden Nachrichten werden im ursprünglichen Wortlaut wiedergegeben.
+Der vollständige Hauptprompt folgt als Anhang. Technische Ausgaben und
+Bildübermittlungen werden separat gekennzeichnet.
+
+### Versionskontrolle
+
+Der Studierende übermittelte die folgenden tatsächlichen Terminal-Ausgaben
+(Auszug der relevanten Zeilen, keine Wiedergabe des Shell-Prompts):
+
+```text
+git status -sb
+## main...origin/main
+ M ENTWICKLUNGSPROTOKOLL.md
+ M KI_Deklaration.md
+ M main.py
+ M visualization.py
+git log -5 --oneline
+97bb47b (HEAD -> main, origin/main) Implement motion selection and interactive parameter controls
+71ce061 Implement interactive simulation controls and state management
+e504f2c Implement synchronized distance-time graph
+12e7b49 Complete documentation of motion animation
+48440e6 Implement time-based motion animation
+```
+
+Zusätzlich wurden git diff --stat (vier geänderte Dateien, 1724
+Einfügungen, 63 Löschungen) und git diff --check (keine Ausgabe) übermittelt.
+
+«Teilschritt 9.1 erfolgreich abgeschlossen. Alle sechs Kontrollpunkte erfüllt. Schritt 8 ist vollständig dokumentiert, versioniert und auf GitHub überprüft. Weiter mit Teilschritt 9.2 – gründliche Code- und Architekturprüfung.»
+
+### Code- und Architekturprüfung
+
+«Teilschritt 9.2 erfolgreich abgeschlossen. Alle neun Kontrollpunkte erfüllt. Die Codebereinigung wurde erfolgreich umgesetzt und getestet. Weiter mit Teilschritt 9.3 – abschliessende visuelle und didaktische Qualitätskontrolle.»
+
+Diese Nachricht wurde zweimal in unmittelbarer Folge übermittelt.
+
+### Visuelle und didaktische Qualitätskontrolle
+
+Der Studierende lud sechs Screenshots der tatsächlich laufenden Applikation
+vom 13.12.2026 hoch (08.34.23, 08.34.53, 08.36.54, 08.38.43,
+08.39.40 und 08.40.49 laut Dateinamen). Sie zeigen Start, Pause,
+Versuchsabschluss und die Vergleichsansichten unter Standard-, Minimal-
+und Maximalparametern. Die KI beurteilte die Screenshots und schlug die
+erste dynamische Vergleichsbeschriftung vor.
+
+### Gesamtregression und abschliessender Feinschliff
+
+«**Teilschritt 9.4 – abschliessende Gesamtregression und Testreproduzierbarkeit**»
+
+Anschliessend stellte die KI die endgültige Vergleichsfunktion und die
+neue Datei test_simulation.py bereit.
+
+Der Studierende übermittelte einen weiteren Screenshot der
+Versuchseinstellungen (09.02.19 laut Dateiname) mit folgendem Prompt:
+
+«Ich sehe noch ein Verbesserungspotenzial bei dieser Abbildung. Ich schlage vor, dass wir die kleinen Zahlen unter den Schiebereglern jeweils entfernen. Zum Beispiel die 2 und die 8 können wir entfernen oben. Genau, das halte ich nicht für nötig, dass es da steht. Es lenkt eher ab, wenn man die Regler verschiebt, sieht man ja, was eingestellt ist. Ich würde sie sowohl oben wie auch unten entfernen. Also sowohl bei den Durchschnittsgeschwindigkeit die 2 und die 8 unter dem Regler entfernen, wie auch bei der Versuchsdauer die 5 und die 15»
+
+### Dokumentation und Git-Versionierung
+
+«Teilschritt 9.4 inklusive abschliessender grafischer Bereinigung erfolgreich abgeschlossen. Alle bisherigen Kontrollpunkte, alle sechs zusätzlichen Kontrollpunkte und alle 21 automatisierten Testmethoden bestanden. Weiter mit Teilschritt 9.5 – Dokumentation und Git-Versionierung.»
+
+Die KI ergänzte daraufhin beide Dokumente und bereitete die Anleitung
+für Commit, Push und Repository-Kontrolle vor.
+
+## Eigene Entscheidungen und Durchführung
+
+- Eigene gestalterische Entscheidung zur Entfernung der Regler-
+  Grenzwertbeschriftungen, mit Screenshot und Begründung.
+- Lokale Übernahme und Speicherung der vorgeschlagenen Codeänderungen
+  und der neuen Testdatei in PyCharm.
+- Ausführung der Git-Befehle und Übermittlung tatsächlicher Ausgaben.
+- Bestätigter Commit, Push und GitHub-Kontrolle von Schritt 8.
+- Erstellung und Übermittlung der sieben tatsächlichen Screenshots.
+- Durchführung der lokalen automatisierten und grafischen Kontrollen.
+- Bestätigung aller 21 automatisierten Testmethoden und der manuellen
+  Abschlusskontrollen einschliesslich der Reglerbereinigung.
+
+Die konkrete Testarchitektur, Vergleichsbeschriftung und Bereinigung
+der ungenutzten Konstanten wurden von der KI vorgeschlagen. Die lokale
+Umsetzung und Kontrolle wurden vom Studierenden bestätigt. Die ausführliche
+Erarbeitung des eigenen Programmierverständnisses folgt nach der
+Fertigstellung des Projekts.
+
+## Technische und fachliche Quellen
+
+- Primäre Quelle der neu generierten Codeblöcke, Tests und Anleitungen:
+  ChatGPT (OpenAI), https://chatgpt.com/, oben genannter Chat und Prompts.
+- py5, Version 0.10.12a0 gemäss bisheriger Entwicklungsumgebung;
+  offizielle Dokumentation: https://py5coding.org/.
+- Python-Standardbibliothek in test_simulation.py: importlib.util, sys,
+  unittest, itertools, pathlib, unittest.mock. Technische Referenzen:
+  https://docs.python.org/3/library/importlib.html,
+  https://docs.python.org/3/library/unittest.html,
+  https://docs.python.org/3/library/unittest.mock.html,
+  https://docs.python.org/3/library/itertools.html,
+  https://docs.python.org/3/library/pathlib.html,
+  https://docs.python.org/3/library/sys.html.
+- PHSG-Modulunterlagen: Bewertungsraster (Produktkriterien),
+  01_input_kickoff_hs26.pdf und 02-01_LNW_hs1.pdf (insbesondere
+  Deklarationspflicht, Projektanforderungen und Prüfung).
+
+Die URLs dienen als technische Referenzen und wurden in diesem
+Dokumentationsschritt nicht erneut online abgerufen. Keine direkte
+Übernahme externer Codeschnipsel und keine neuen Fremdbibliotheken in
+Schritt 9 dokumentiert.
+
+## Tests und Grenzen
+
+Lokal vom Studierenden bestätigt: 6/6 Kontrollen in 9.1, 9/9 in 9.2,
+sechs Screenshots für 9.3, 8/8 Abschlusskontrollen und 18/18 grafische
+Kontrollpunkte in 9.4 sowie 6/6 zusätzliche Kontrollen nach Entfernung
+der Grenzwertbeschriftungen. Alle 21 automatisierten Testmethoden lokal
+bestanden. Die Bestätigung erfolgte gesammelt; ein vollständiger lokaler
+Test-Terminalausdruck für die letzte Version wurde nicht übermittelt.
+
+Erneute tatsächlich ausgeführte KI-Kontrolle bei der Dokumentation am
+13.12.2026: Python 3.13.5, temporäre Kopien der hochgeladenen Originale
+mit nachgebildeten Änderungen aus 9.2–9.4 und der bereitgestellten
+Originaldatei test_simulation.py. Syntax aller fünf Dateien erfolgreich;
+Ran 21 tests in 0.149s, OK. Keine bytegleiche lokale Endfassung überprüft.
+Mock-Tests simulieren py5 und Zeit; reale GUI-Tests wurden vom
+Studierenden bestätigt. Keine instrumentellen Leistungsmessungen,
+keine bestätigten Beamer- oder Unterrichtstests. Prüfumfänge innerhalb
+der Testmethoden werden nicht als zusätzliche unabhängige Tests gezählt.
+
+## Versionierung und offener Stand
+
+Schritt 8: Commit mit Nachricht
+`Implement completed trial comparison and streamline diagram layout`,
+Push und Repository-Kontrolle in 9.1 vom Studierenden bestätigt.
+Die Commit-ID wurde nicht übermittelt.
+
+Schritt 9: technische Änderungen und Tests bestätigt; Dokumentation zur
+Übernahme erstellt. Vorgesehener Commit:
+`Finalize usability refinements and add reproducible regression tests`.
+Commit, Push und Repository-Kontrolle von Schritt 9 noch nicht bestätigt.
+
+Schritt 10: README, requirements.txt, endgültige Abgabeunterlagen und
+vollständige KI-Deklaration einschliesslich des noch fehlenden Eintrags
+zu Schritt 1 anhand des Originalchats. Die konkrete verbindliche
+Projekteingabe und tatsächliche Checkpoint-Rückmeldungen sind weiterhin
+anhand realer Unterlagen zu klären. Keine Zustimmung oder Rückmeldung
+unterstellt.
+
+---
+
+## Anhang: Vollständiger Hauptprompt zu Schritt 9
+
+Nachfolgend der unveränderte Wortlaut der bereitgestellten Textdatei
+«Eingefügter Text(5).txt». Darin enthaltene frühere Statusangaben beziehen
+sich auf den Beginn von Schritt 9.
+
+# BewegungsLabor – Schritt 9/10
+
+Wir setzen die Entwicklung des Projekts «BewegungsLabor – Drei Bewegungsarten im Weg-Zeit-Diagramm» für den Leistungsnachweis Projekt Applikation der PHSG (HS26) gemäss der aktualisierten 10-Stunden-Masterplanung fort.
+
+# 1. Projektziel
+
+Entwicklung einer interaktiven, fachlich korrekten, optisch hochwertigen, stabilen und unterrichtstauglichen Lernapplikation für Natur und Technik (NaTech 7, Sekundarstufe I).
+
+Ein einzelnes Bewegungsobjekt bewegt sich auf einer horizontalen Strecke. Synchron entsteht ein Weg-Zeit-Diagramm. Die Schülerinnen und Schüler können die Bewegungsart auswählen, die Durchschnittsgeschwindigkeit und Versuchsdauer verändern, Vermutungen überprüfen und die drei Bewegungsarten unter identischen Versuchsbedingungen vergleichen.
+
+Angestrebte Bewertung: 24/24 Punkte gemäss offiziellem PHSG-Bewertungsraster. Dies ist eine Zielsetzung, keine garantierte Bewertung.
+
+Sämtliche vorgesehenen Kernfunktionen sind inzwischen implementiert und lokal erfolgreich getestet.
+
+Der aktuelle Hauptentwicklungsschritt dient ausschliesslich der abschliessenden Qualitätssicherung, dem gezielten Feinschliff und der technischen Abgabereife.
+
+# 2. Verbindliche Arbeitsweise
+
+Die übergeordneten Anweisungen im ChatGPT-Projekt «Modul Projekt Applikation» gelten unverändert.
+
+Projektentwicklung und spätere Erarbeitung meines Programmierverständnisses strikt trennen.
+
+Während der Projektentwicklung:
+
+- Effizient, fachlich korrekt und qualitativ hochwertig arbeiten.
+- Maximal gründlich analysieren, aber möglichst pragmatisch umsetzen.
+- Mich in kleinen, konkreten Teilschritten durch die Programmierung in PyCharm führen.
+- Pro Antwort ausschliesslich den aktuellen Teilschritt bearbeiten und anschliessend meine Rückmeldung abwarten.
+- Jeweils das Ziel, genaue Handlungsanweisungen, direkt einsetzbaren Code, eindeutige Einfüge- oder Ersetzungsgrenzen und klare Funktionskontrollen angeben.
+- Interaktive Checklisten mit Abschluss-Schaltfläche verwenden, soweit sinnvoll.
+- Keine ausführlichen Codeerklärungen, Programmierlektionen, Verständnisfragen oder Lernaufgaben während der Entwicklungsphase.
+- Modular, parametrisiert, konsistent und möglichst einfach programmieren.
+- Bestehende Funktionen möglichst wiederverwenden.
+- Keine unnötigen Klassen, Programmdateien oder Fremdbibliotheken hinzufügen.
+- Bei Schnittstellenänderungen sämtliche betroffenen Definitionen und Aufrufe gemeinsam anpassen.
+- Jeder abgeschlossene Teilschritt muss einen startfähigen Programmstand ergeben.
+- Beim Ersetzen von Code benachbarte Konstanten und Funktionen erhalten.
+- Bei Fehlern zuerst den tatsächlich gespeicherten Code prüfen.
+- Keine bereits funktionierenden Programmteile ohne konkreten Grund überarbeiten.
+- Keine rein kosmetischen Änderungen mit unverhältnismässigem Fehlerrisiko durchführen.
+- Ausschliesslich tatsächlich ausgeführte oder von mir bestätigte Tests als erfolgreich deklarieren.
+- Statische Prüfung, rekonstruierte Programmversion, Mock-Test und tatsächlichen GUI-Test klar unterscheiden.
+- Keine Testergebnisse, Quellen, Prompts, Commit-IDs oder eigenen Leistungen erfinden.
+
+Am Ende jedes Hauptentwicklungsschritts:
+
+- ENTWICKLUNGSPROTOKOLL.md vollständig und kompakt ergänzen.
+- KI_Deklaration.md separat gemäss PHSG-Vorgaben fortführen.
+- Tatsächlich verwendete Prompts, Quellen, KI-generierte Programmteile, eigene Entscheidungen und durchgeführte Tests dokumentieren.
+- Geplante, implementierte und erfolgreich getestete Funktionen unterscheiden.
+- Aussagekräftigen Git-Commit erstellen.
+- GitHub-Push und Repository-Inhalt überprüfen.
+- Vollständigen Übergabeprompt für den nächsten Hauptentwicklungsschritt erstellen.
+
+Die systematische Lern- und Prüfungsvorbereitungsphase beginnt erst nach Fertigstellung der Applikation.
+
+# 3. Aktueller Entwicklungsstand – 13.12.2026
+
+## Abgeschlossene Hauptentwicklungsschritte
+
+1. Entwicklungsumgebung einrichten.
+2. Physikalisches Bewegungsmodell.
+3. Grafisches Grundlayout und Modellerweiterung.
+4. Zeitbasierte Bewegungsanimation.
+5. Dynamisches Weg-Zeit-Diagramm.
+6. Interaktive Simulationssteuerung.
+7. Bewegungsauswahl und interaktive Parametersteuerung.
+8. Vergleichsmodus.
+
+Die Hauptentwicklungsschritte 1–7 sind vollständig abgeschlossen, getestet, dokumentiert und versioniert.
+
+Schritt 8 ist technisch vollständig abgeschlossen und erfolgreich lokal getestet. Die aktualisierten Fassungen von ENTWICKLUNGSPROTOKOLL.md und KI_Deklaration.md wurden im bisherigen Chat erstellt und zur Übernahme bereitgestellt.
+
+Die erfolgreiche Übernahme dieser Dokumente in PyCharm sowie Git-Commit, GitHub-Push und Repository-Kontrolle von Schritt 8 sind im bisherigen Chat noch nicht ausdrücklich bestätigt worden.
+
+Vor neuen Codeänderungen den Versionsstatus prüfen und Schritt 8 bei Bedarf separat versionieren.
+
+Vorgesehene Commit-Nachricht:
+
+`Implement completed trial comparison and streamline diagram layout`
+
+Keine unbestätigte Versionierung als abgeschlossen deklarieren.
+
+## Technische Umgebung
+
+- Betriebssystem: macOS
+- Entwicklungsumgebung: PyCharm 2025.2.3
+- Python: 3.14.0
+- Java: 19.0.1
+- py5: 0.10.12a0
+- Virtuelle Umgebung: .venv
+- Lokaler Projektordner: PythonProject2
+- Git und GitHub eingerichtet
+- .gitignore vorhanden
+
+Keine weiteren Installationen für die bestehende lokale Entwicklung erforderlich.
+
+# 4. Verbindlicher finaler Funktionsumfang
+
+Die folgenden Kernfunktionen sind implementiert und lokal erfolgreich überprüft:
+
+- Auswahl zwischen drei Bewegungsarten.
+- Animation eines einzelnen Bewegungsobjekts.
+- Gleichförmige Bewegung.
+- Gleichmässig beschleunigte Bewegung.
+- Gleichmässig verzögerte Bewegung.
+- Einstellbare Durchschnittsgeschwindigkeit.
+- Einstellbare Versuchsdauer.
+- Variable Zielposition.
+- Dynamisches, synchron entstehendes Weg-Zeit-Diagramm.
+- Start, Pause, Weiter und Reset.
+- Automatisches Versuchsende.
+- Live-Anzeige von Zeit, Weg und momentaner Geschwindigkeit.
+- Zustandsabhängige Aktivierung und Sperrung der Bedienelemente.
+- Automatische Speicherung vollständig abgeschlossener Bewegungsversuche.
+- Verwaltung zusammengehöriger Versuchsreihen.
+- Vergleich von zwei oder drei vollständigen Weg-Zeit-Graphen.
+- Dynamischer Vergleichszähler.
+- Dynamische Vergleichslegende.
+- Eindeutige Kennzeichnung von Einzel- und Vergleichsansicht.
+
+## Definitive Begrenzung des Funktionsumfangs
+
+Ich habe ausdrücklich entschieden, das optionale Geschwindigkeit-Zeit-Diagramm nicht umzusetzen.
+
+Diese Entscheidung wurde bereits technisch umgesetzt:
+
+- Beide ursprünglich vorgesehenen Diagramm-Reiter entfernt.
+- Überschrift auf «Weg-Zeit-Diagramm» geändert.
+- Nicht benötigte Konstante MAX_VELOCITY entfernt.
+- Freigewordenen Bereich für die Vergleichslegende genutzt.
+- Momentane Geschwindigkeit als Live-Messwert vollständig erhalten.
+
+Keine erneute Diskussion oder Implementierung dieser optionalen Erweiterung.
+
+Auch keine zusätzlichen Bewegungsarten, frei einstellbare Beschleunigung, Spulfunktion, Mehrfachanimation, Dateiexporte, Benutzerkonten oder Speicherung älterer Versuchsreihen hinzufügen.
+
+Schritt 9 ist kein weiterer funktionaler Ausbauschritt.
+
+# 5. Verbindliche Softwarearchitektur
+
+Drei eigentliche Programmdateien:
+
+## main.py
+
+Verantwortlich für:
+
+- Programmsteuerung.
+- Initialisierung.
+- Zeitmessung.
+- Simulationszustand.
+- Bewegungsparameter und aktuelle Auswahl.
+- Berechnung der aktuellen physikalischen Werte.
+- Graphpunktberechnung.
+- Mausinteraktionen.
+- Parameteraktualisierung.
+- Reglerinteraktion.
+- Speicherung abgeschlossener Versuche.
+- Verwaltung der Versuchsreihen.
+- Vergleichszustand.
+- Übergabe der Daten an visualization.py.
+
+## motion.py
+
+Verantwortlich für:
+
+- Physikalische Konstanten.
+- Standardbewegungsparameter.
+- Parametrisierte Bewegungsmodelle.
+- Berechnung des Weges.
+- Berechnung der momentanen Geschwindigkeit.
+- Behandlung eines Stillstands.
+- Eingabevalidierung.
+
+Diese Datei ist unabhängig von der grafischen Darstellung.
+
+## visualization.py
+
+Verantwortlich für:
+
+- Fenstergrösse und Layout.
+- Farben und Typografie.
+- Grafische Hilfsfunktionen.
+- Bildschirmkoordinaten.
+- Bewegungsstrecke.
+- Diagrammachsen und Graphen.
+- Vergleichslegende.
+- Bewegungsauswahl.
+- Schieberegler.
+- Steuerungsschaltflächen.
+- Live-Messwerte.
+- Vergleichsschaltfläche und Zähler.
+
+Keine eigenständige physikalische Modellberechnung in dieser Datei.
+
+## Ergänzende Dateien
+
+- test_motion.py
+- ENTWICKLUNGSPROTOKOLL.md
+- KI_Deklaration.md
+- .gitignore
+
+README.md und requirements.txt werden grundsätzlich erst in Schritt 10 erstellt.
+
+Die beiden externen Regressionstestdateien aus Schritt 7.4 und 8.4 liegen bisher ausserhalb des Projektordners im Download-Ordner.
+
+In Schritt 9 prüfen, wie die relevanten automatisierten Tests für die finale Projektversion einfach und reproduzierbar erhalten werden können. Eine zusätzliche permanente Testdatei ist zulässig, sofern sie einen konkreten Nutzen hat und keine unnötigen Doppelungen verursacht.
+
+Die neu hochgeladenen lokalen Dateien sind die massgebliche Quelle für den tatsächlichen Programmstand.
+
+Nicht blind frühere Codeentwürfe oder rekonstruierte Fassungen übernehmen.
+
+# 6. Physikalisches Modell
+
+Das bestehende Modell ist fachlich korrekt und soll grundsätzlich unverändert bleiben.
+
+## Einstellbare Versuchsparameter
+
+Durchschnittsgeschwindigkeit:
+
+- Minimum: 2 m/s
+- Maximum: 8 m/s
+- Standard: 5 m/s
+- Schrittweite: 1 m/s
+
+Versuchsdauer:
+
+- Minimum: 5 s
+- Maximum: 15 s
+- Standard: 10 s
+- Schrittweite: 1 s
+
+Gesamtweg = Durchschnittsgeschwindigkeit × Versuchsdauer.
+
+Bei identischen Versuchsparametern erreichen alle drei Bewegungsarten denselben Gesamtweg in derselben Zeit.
+
+## Bewegungsgleichungen
+
+Mit T = Versuchsdauer und v_avg = Durchschnittsgeschwindigkeit:
+
+Gleichförmige Bewegung:
+
+- v0 = v_avg
+- a = 0
+
+Gleichmässig beschleunigte Bewegung:
+
+- v0 = 0
+- a = 2 × v_avg / T
+
+Gleichmässig verzögerte Bewegung:
+
+- v0 = 2 × v_avg
+- a = −2 × v_avg / T
+
+Allgemeine Gleichungen:
+
+- s(t) = v0 × t + 0.5 × a × t²
+- v(t) = v0 + a × t
+
+Keine negativen Geschwindigkeiten und keine Richtungswechsel.
+
+Die Steigung des Weg-Zeit-Graphen entspricht der momentanen Geschwindigkeit.
+
+## Bestehende Funktionen in motion.py
+
+- effective_time(t, v0, a)
+- distance(t, v0, a)
+- velocity(t, v0, a)
+- create_motions(average_speed, duration)
+
+Die Zeitbegrenzung auf die aktuelle Versuchsdauer erfolgt weiterhin in main.py.
+
+## Referenzwerte bei 5 m/s und 10 s
+
+| Zeit | Gleichförmig: Weg / Geschwindigkeit | Beschleunigt: Weg / Geschwindigkeit | Verzögert: Weg / Geschwindigkeit |
+|---|---|---|---|
+| 0 s | 0 m / 5 m/s | 0 m / 0 m/s | 0 m / 10 m/s |
+| 2 s | 10 m / 5 m/s | 2 m / 2 m/s | 18 m / 8 m/s |
+| 5 s | 25 m / 5 m/s | 12,5 m / 5 m/s | 37,5 m / 5 m/s |
+| 8 s | 40 m / 5 m/s | 32 m / 8 m/s | 48 m / 2 m/s |
+| 10 s | 50 m / 5 m/s | 50 m / 10 m/s | 50 m / 0 m/s |
+
+Alle drei Vergleichsgraphen besitzen denselben Ursprung und denselben Endpunkt.
+
+Zwischen diesen Punkten liegt der verzögerte Graph oben, der gleichförmige in der Mitte und der beschleunigte unten.
+
+# 7. Programmsteuerung und Zustandsverwaltung
+
+## Zentrale Zustandsvariablen in main.py
+
+- average_speed
+- duration
+- selected_motion
+- motions
+- simulation_state
+- elapsed_time
+- start_time
+- active_slider
+- completed_trials
+- comparison_active
+
+GRAPH_SAMPLES_PER_SECOND = 20.
+
+Die Simulation verwendet monotonic() als Zeitquelle und ist nicht von der Anzahl gezeichneter Frames abhängig.
+
+Die vorgesehene Bildwiederholrate beträgt 30 FPS. Die tatsächliche Bildrate wurde bisher nicht instrumentell gemessen.
+
+## Vier Simulationszustände
+
+| Zustand | Hauptschaltfläche | Einstellungen und Bewegungsauswahl | Vergleich ab 2 Versuchen |
+|---|---|---|---|
+| idle | Start | Aktiv | Aktiv |
+| running | Pause | Gesperrt | Gesperrt |
+| paused | Weiter | Gesperrt | Gesperrt |
+| finished | Beendet, inaktiv | Aktiv | Aktiv |
+
+Reset ist ausserhalb von idle verfügbar und zusätzlich in idle bei aktivem Vergleich.
+
+Der Vergleichsmodus ist eine boolesche Darstellungsoption, kein fünfter Simulationszustand.
+
+## Zentrale Funktionen
+
+- settings()
+- setup()
+- update_simulation_time()
+- toggle_simulation()
+- reset_simulation()
+- create_graph_points(elapsed, position, v0, a)
+- save_completed_trial()
+- draw()
+- point_in_bounds()
+- settings_are_editable()
+- comparison_is_available()
+- toggle_comparison()
+- select_motion()
+- update_trial_settings()
+- slider_value()
+- update_slider()
+- mouse_pressed()
+- mouse_dragged()
+- mouse_released()
+
+## Verbindliche Zeit- und Interaktionslogik
+
+- Zeitaktualisierung ausschliesslich in running.
+- Versuchsdauer wird nicht überschritten.
+- Reguläres Versuchsende hat Vorrang vor einem Pause-Klick.
+- Pause hält die Simulationszeit an.
+- Weiter setzt den Versuch korrekt fort.
+- Reset setzt den aktuellen Versuch zurück.
+- Ein normaler Reset verändert die Versuchseinstellungen nicht.
+- Regler und Bewegungsauswahl sind während running und paused gesperrt.
+- Die Mausinteraktion verwendet zentrale Trefferbereiche.
+- Die Regler lassen nur vorgesehene ganzzahlige Werte zu.
+- Beim Ziehen wird ausschliesslich der ursprünglich betätigte Regler aktualisiert.
+
+## Graphpunktberechnung
+
+create_graph_points() erzeugt eine Liste von (Zeit, Weg)-Tupeln:
+
+- Ursprung bei (0, 0).
+- Abtastabstand 0,05 s.
+- Ganzzahliger Abtastindex.
+- Exakter aktueller Endpunkt.
+- Maximal 301 Punkte bei 15 s Versuchsdauer.
+- Keine doppelten Zeitpunkte.
+- Wiederverwendung von motion.distance().
+
+Die Funktion wird für den dynamischen Einzelgraphen und die vollständigen gespeicherten Vergleichsgraphen verwendet.
+
+# 8. Implementierter Vergleichsmodus
+
+## Datenstruktur
+
+`completed_trials = {}`
+
+Dictionary mit den möglichen Schlüsseln:
+
+- uniform
+- accelerated
+- decelerated
+
+Die Werte sind vollständige Listen von (Zeit, Weg)-Tupeln.
+
+Maximal ein Eintrag pro Bewegungsart.
+
+## Speicherung
+
+save_completed_trial() speichert den vollständigen Graphen der aktuellen Bewegungsart.
+
+Der Aufruf erfolgt genau beim regulären Übergang von running zu finished innerhalb von update_simulation_time().
+
+Der gespeicherte Endpunkt wird mit duration und average_speed × duration exakt festgelegt.
+
+Keine wiederholte Speicherung bei weiteren draw()-Aufrufen im Zustand finished.
+
+Eine erneute vollständig abgeschlossene Bewegung derselben Art ersetzt den bisherigen Eintrag.
+
+Unvollständige, pausierte oder vorzeitig abgebrochene Versuche werden nicht neu gespeichert.
+
+## Verwaltung der Versuchsreihen
+
+Abgeschlossene Versuche bleiben erhalten bei:
+
+- Normalem Reset.
+- Bewegungswechsel.
+- Wiederholung einer Bewegungsart.
+- Pause und Weiter.
+- Klick auf dieselbe Bewegungsart.
+- Klick oder Drag ohne tatsächliche Parameteränderung.
+- Umschaltung zwischen Einzel- und Vergleichsansicht.
+
+Eine tatsächliche Änderung der Durchschnittsgeschwindigkeit oder Versuchsdauer führt zentral in update_trial_settings() zu:
+
+- Neuberechnung der Bewegungsparameter.
+- Löschen sämtlicher bisheriger Vergleichsdaten mit completed_trials.clear().
+- Deaktivierung des Vergleichsmodus.
+- Reset des aktuellen Versuchs.
+- Rückkehr zum Zustand idle.
+- Vergleichszähler 0 / 3.
+
+Bei Rückkehr zu früheren Einstellungen werden keine alten Versuchsreihen wiederhergestellt.
+
+## Vergleichszustand
+
+`comparison_active = False`
+
+comparison_is_available() erlaubt den Vergleich ausschliesslich, wenn:
+
+- Mindestens zwei unterschiedliche Bewegungsarten vollständig gespeichert sind.
+- Der Simulationszustand idle oder finished ist.
+
+toggle_comparison() verändert ausschliesslich die Darstellungsoption.
+
+Das blosse Umschalten verändert weder die Zeit noch die Messwerte, Auswahl, Parameter oder gespeicherten Graphen.
+
+Der Vergleich wird deaktiviert durch:
+
+- Start eines neuen Versuchs.
+- Reset.
+- Tatsächlichen Bewegungswechsel.
+- Tatsächliche Parameteränderung.
+
+## Grafische Darstellung
+
+In der Einzelansicht wird ausschliesslich der aktuelle Graph mit farbigem Endpunkt gezeichnet.
+
+Im Vergleich werden ausschliesslich die vollständig gespeicherten Graphen gezeichnet.
+
+Keine zusätzliche Zeichnung des aktuellen Einzelgraphen.
+
+Keine Endpunktmarkierungen bei Vergleichsgraphen.
+
+Die Darstellung verwendet dieselben festen Achsen und Farben.
+
+Die Bewegungsstrecke zeigt weiterhin nur ein einzelnes Objekt. Die Messwerte beziehen sich weiterhin auf den aktuellen Einzelversuch.
+
+Dieser Zusammenhang wird durch folgenden Hinweis gekennzeichnet:
+
+«Vergleich | Strecke und Messwerte: Einzelversuch»
+
+# 9. Bestehende grafische Gestaltung
+
+## Fenster und Layout
+
+Fenstergrösse: 1200 × 680 Pixel.
+
+- MARGIN = 24
+- GAP = 20
+- PADDING = 16
+- RIGHT_X = 816
+- RIGHT_WIDTH = 360
+
+Darstellungsbereiche:
+
+- TRACK_PANEL = (24, 94, 772, 160)
+- DIAGRAM_PANEL = (24, 274, 772, 382)
+- SELECTION_PANEL = (816, 94, 360, 150)
+- SETTINGS_PANEL = (816, 256, 360, 132)
+- CONTROLS_PANEL = (816, 400, 360, 82)
+- MEASUREMENTS_PANEL = (816, 494, 360, 94)
+- COMPARISON_PANEL = (816, 600, 360, 56)
+
+Zentrale Trefferbereiche:
+
+- PRIMARY_BUTTON
+- RESET_BUTTON
+- COMPARISON_BUTTON
+- motion_row_bounds(index)
+- slider_track(slider_key)
+- slider_bounds(slider_key)
+
+## Feste physikalische Skalen
+
+- Bewegungsstrecke: 0–120 m.
+- Wegachse: 0–120 m.
+- Zeitachse: 0–15 s.
+
+Die festen Skalen sind bewusst gewählt, damit unterschiedliche Versuchsbedingungen visuell vergleichbar bleiben.
+
+Bei minimalen Versuchsparametern liegen die Graphen nahe am Ursprung. Das ist beabsichtigt und kein Fehler.
+
+PLOT_X1 und PLOT_X2 entsprechen den horizontalen Koordinaten der Bewegungsstrecke.
+
+- PLOT_Y1 = 352
+- PLOT_Y2 = 604
+
+## Farben
+
+- Gleichförmig: Blau #1D4ED8
+- Gleichmässig beschleunigt: Petrolgrün #0F766E
+- Gleichmässig verzögert: Bernstein #B45309
+
+Konsistente Farbzuordnung in Bewegungsauswahl, Bewegungsobjekt, Graphen und Legende.
+
+Primäre Steuerung: Dunkel #0F172A.
+
+Sekundäre Steuerung: Weiss mit Rahmen.
+
+Inaktive Bedienelemente: Grau, aber lesbar.
+
+## Darstellungsschnittstelle nach Schritt 8
+
+main.py übergibt:
+
+```python
+vis.draw_layout(
+    selected_motion,
+    average_speed,
+    duration,
+    elapsed_time,
+    position,
+    speed,
+    total_distance,
+    graph_points,
+    simulation_state,
+    settings_enabled=settings_are_editable(),
+    completed_trials=completed_trials,
+    comparison_enabled=comparison_is_available(),
+    comparison_active=comparison_active
+)
+```
+
+Wichtige veränderte Darstellungsfunktionen:
+
+- draw_graph(motion_key, graph_points, show_endpoint=True)
+- draw_comparison_legend(completed_trials)
+- draw_diagram(motion_key, graph_points, completed_trials, comparison_active)
+- draw_controls(simulation_state, comparison_active)
+- draw_comparison(completed_count, comparison_enabled, comparison_active)
+- draw_layout(...)
+
+Die tatsächlichen Signaturen anhand der neu hochgeladenen Datei überprüfen.
+
+# 10. Wichtige bereits behobene Schwierigkeit – Vergleichslegende
+
+Bei der ersten grafischen Umsetzung von Schritt 8.3 zeigte ein tatsächlicher macOS-Screenshot eine Überlappung der orangefarbenen Linienmarkierung mit dem Ende der Beschriftung «Gleichmässig beschleunigt».
+
+Die Ursache waren feste horizontale Legendenoffsets ohne Berücksichtigung der tatsächlichen Schriftbreiten.
+
+Dieser Fehler wurde behoben.
+
+draw_comparison_legend() verwendet inzwischen:
+
+- Ausschliesslich die tatsächlich gespeicherten Bewegungsarten.
+- Die feste Reihenfolge aus MOTION_LABELS.
+- Dieselbe Schrift und Schriftgrösse wie beim späteren Zeichnen.
+- py5.text_width() zur Ermittlung der tatsächlichen Schriftbreiten.
+- Linienbreite 18 Pixel.
+- Abstand zwischen Linienmarkierung und Text 6 Pixel.
+- Abstand zwischen Legendeneinträgen 20 Pixel.
+- Dynamisch berechnete Eintragsbreiten.
+- Dynamisch berechnete Gesamtbreite.
+- Rechtsbündige Ausrichtung innerhalb des Diagrammpanels.
+- zip(keys, item_widths) zur Positionierung.
+
+Ich habe anschliessend alle sieben zusätzlichen Funktionskontrollen erfolgreich durchgeführt.
+
+Keine Überlappung zwischen Legendeneinträgen, keine Überlappung mit der Achsenbeschriftung und keine Überschreitung des Diagrammbereichs festgestellt.
+
+Der ursprüngliche Screenshot dokumentiert den Zustand vor der Korrektur. Ein neuer Screenshot nach der Korrektur wurde im bisherigen Chat noch nicht hochgeladen.
+
+Diese funktionierende dynamische Lösung beibehalten. Nicht wieder durch feste Abstände ersetzen.
+
+# 11. Bereits bestätigte Testergebnisse
+
+## Schritt 7
+
+- 7.1 Bewegungsauswahl: 12/12 Kontrollpunkte.
+- 7.2 Schieberegler: 17/17 Kontrollpunkte.
+- 7.3 Grafische Zustandskontrolle: 10/10 Kontrollpunkte.
+- 7.4 Testing und Qualitätskontrolle: 10/10 Kontrollpunkte.
+- Alle 13 automatisierten Modelltests bestanden.
+- Alle sechs zusätzlichen Regressionstestmethoden bestanden.
+- Syntaxkontrolle aller vier Python-Dateien erfolgreich.
+- Abschliessender Programmneustart erfolgreich.
+- git diff --check ohne Ausgabe.
+
+Die externe Datei BewegungsLabor_Test_7_4.py enthält:
+
+- test_01_motion_selection
+- test_02_all_slider_values
+- test_03_slider_mouse_and_state
+- test_04_all_parameter_combinations
+- test_05_time_and_graph_regression
+- test_06_layout_state_dispatch
+
+Sie überprüft unter anderem die Bewegungsauswahl, sämtliche Reglerwerte, Mausinteraktionen, Parameterkombinationen, Graphpunktberechnung und Zustandsübergänge.
+
+Wichtig: Die damalige Testdatei wurde für die Schnittstellen nach Schritt 7 entwickelt. Nach Erweiterung von draw_layout() und anderen Funktionen darf nicht ungeprüft davon ausgegangen werden, dass sie unverändert mit dem aktuellen Programmstand funktioniert.
+
+## Schritt 8
+
+| Teilschritt | Bestätigtes Ergebnis |
+|---|---|
+| 8.0 – Versionierung Schritt 7 | 6/6 |
+| 8.1 – Speicherung und Versuchsreihen | 21/21 |
+| 8.2 – Vergleichsschaltfläche und Zustandslogik | 22/22 |
+| 8.3 – Gemeinsame Graphdarstellung | 25/25 |
+| 8.3 – Nachkontrolle Legendenkorrektur | 7/7 |
+| 8.4 – Systematische Tests und Qualitätskontrolle | 18/18 |
+
+Zusätzlich:
+
+- Syntaxkontrolle aller vier Python-Dateien erfolgreich.
+- Alle 13 automatisierten Modelltests bestanden.
+- Alle acht neuen Regressionstestmethoden bestanden.
+- git diff --check ohne Ausgabe.
+- Abschliessender Programmneustart erfolgreich.
+- Standardkonfiguration wiederhergestellt: uniform, 5 m/s, 10 s, idle, 0 / 3.
+
+## Bereits grafisch überprüfte Grenzfälle
+
+| Durchschnittsgeschwindigkeit | Versuchsdauer | Gesamtweg |
+|---|---|---|
+| 2 m/s | 5 s | 10 m |
+| 8 m/s | 15 s | 120 m |
+| 7 m/s | 9 s | 63 m |
+
+Alle drei Bewegungsarten wurden unter diesen Bedingungen überprüft.
+
+Die gemeinsame Graphdarstellung, Legende, Zielposition und Endwerte wurden lokal bestätigt.
+
+Bei 8 m/s Durchschnittsgeschwindigkeit erreicht die beschleunigte Bewegung am Versuchsende 16 m/s.
+
+Bei 7 m/s und 9 s wurden zusätzlich beschleunigte und verzögerte Bewegung ohne gleichförmigen Graphen miteinander verglichen.
+
+## Externe Regressionstestdatei aus Schritt 8.4
+
+BewegungsLabor_Test_8_4.py
+
+Enthaltene Testmethoden:
+
+1. test_01_completion_only_and_replacement
+2. test_02_pause_resume_and_end_priority
+3. test_03_series_lifecycle
+4. test_04_availability_matrix
+5. test_05_all_saved_graphs
+6. test_06_mouse_and_layout_dispatch
+7. test_07_diagram_and_endpoint
+8. test_08_legend_geometry
+
+Prüfumfang:
+
+- Speicherung ausschliesslich abgeschlossener Versuche.
+- Ersetzung wiederholter Bewegungsarten.
+- Keine wiederholte Speicherung.
+- Pause, Weiter und Vorrang des regulären Versuchsabschlusses.
+- Erhalt und Löschen von Versuchsreihen.
+- Alle 16 Kombinationen aus vier Simulationszuständen und vier Zählerständen.
+- Alle 77 Parameterkombinationen.
+- Alle 231 gespeicherten Bewegungsgraphen.
+- Analytische Sollwerte, Ursprung, Endpunkt und Graphreihenfolge.
+- Simulierte Mausinteraktion.
+- Datenübergabe zwischen main.py und visualization.py.
+- Einzel- und Vergleichsansicht.
+- Endpunktmarkierungen.
+- Alle Zweierkombinationen und Dreiervergleich der Legende.
+- Dynamische Legendenabstände und Farbzuordnung.
+
+Die Testdatei arbeitet mit unittest, unittest.mock.Mock, patch, einem simulierten py5-Modul und einer kontrollierten Zeitquelle.
+
+Sie verändert die eigentlichen Programmdateien nicht.
+
+Die acht Testmethoden wurden sowohl anhand einer rekonstruierten Programmversion im KI-Arbeitsbereich als auch von mir lokal erfolgreich ausgeführt.
+
+Die tatsächlichen nach Schritt 8.3 gespeicherten Original-Python-Dateien wurden der KI im bisherigen Chat noch nicht erneut übermittelt. Deshalb ist die rekonstruierte Version nicht als bytegleiche lokale Endfassung anzusehen.
+
+## Grenzen der bisherigen Tests
+
+- Keine instrumentelle Messung der Bildrate.
+- Keine instrumentelle Messung der Zeitgenauigkeit.
+- Keine instrumentelle Messung der Eingabelatenz.
+- Keine ausdrücklich bestätigten Tests mit einem Unterrichtsbeamer.
+- Keine bestätigte Durchführung mit einer realen Schulklasse.
+- Mock-Tests prüfen keine echten Schriftmetriken oder tatsächliche Bildschirmdarstellung.
+
+Checklistenpunkte, automatisierte Testmethoden und parametrisierte Bewegungsszenarien nicht als unabhängige Einzeltests addieren.
+
+# 12. Aktueller Auftrag – Schritt 9: Testing und Feinschliff
+
+Planbudget: 60 Minuten.
+
+Die verbleibende tatsächliche Arbeitszeit ist angesichts der unmittelbar bevorstehenden Abgabe besonders zu beachten.
+
+Arbeite maximal tiefgreifend und sorgfältig bei der Analyse, aber ändere nur diejenigen Programmteile, deren Überarbeitung einen konkreten Mehrwert oder eine nachweisbare Fehlerbehebung darstellt.
+
+## 9.1 – Prüfung des tatsächlichen Programmstands
+
+- Versionsstatus von Schritt 8 kontrollieren.
+- Neu hochgeladene Originaldateien vollständig prüfen.
+- Programmcode mit dem dokumentierten Entwicklungsstand abgleichen.
+- Auf fehlende Funktionen, veraltete Schnittstellen oder versehentliche Abweichungen prüfen.
+- Sämtliche Funktionsdefinitionen und relevanten Funktionsaufrufe überprüfen.
+- Physikalisches Modell, Programmsteuerung und grafische Darstellung gemeinsam beurteilen.
+- Keine funktionierenden Dateien auf Verdacht überschreiben.
+- Festgestellte Probleme nach Bedeutung priorisieren.
+
+## 9.2 – Abschliessende Code- und Architekturprüfung
+
+Untersuche insbesondere:
+
+### Fachliche Korrektheit
+
+- Bewegungsparameter.
+- Bewegungsgleichungen.
+- Behandlung eines Stillstands.
+- Zeitbegrenzung.
+- Exakte Zielpositionen.
+- Graphpunktberechnung.
+- Physikalische Konsistenz zwischen Animation, Messwerten und Graphen.
+
+### Programmsteuerung
+
+- Konsistenz der vier Simulationszustände.
+- Zustandsübergänge.
+- Pause und Weiter.
+- Reset.
+- Reguläres Versuchsende.
+- Reglerinteraktion.
+- Gleichzeitige bzw. rasch aufeinanderfolgende Eingabeereignisse.
+- Verhalten bei Klicks ausserhalb der Bedienelemente.
+- Verhalten an den Grenzen der Trefferbereiche.
+- Vergleichszustand.
+- Speicher- und Löschlogik.
+
+### Architektur und Codequalität
+
+- Klare Verantwortlichkeiten der drei Programmdateien.
+- Verständliche Funktions- und Variablennamen.
+- Sinnvolle Parametrisierung.
+- Wiederverwendung bestehender Funktionen.
+- DRY-Prinzip.
+- Konsistente Schnittstellen.
+- Sinnvolle Konstanten.
+- Gezielte Kommentare und Docstrings.
+- Unnötige Duplikationen.
+- Tatsächlich ungenutzter Code.
+- Veraltete Kommentare oder Hinweise.
+- Nicht mehr benötigte Platzhalter.
+- Wartbarkeit und Nachvollziehbarkeit.
+
+Keine unnötige Umstrukturierung, keine neuen komplexen Programmierkonzepte und keine rein theoretisch motivierten Refactorings.
+
+Die Architektur ist bereits weit entwickelt. Stabilität und spätere Erklärbarkeit haben Vorrang.
+
+## 9.3 – Abschliessende visuelle und didaktische Qualitätskontrolle
+
+Prüfe anhand aktueller Screenshots der tatsächlich ausgeführten Applikation:
+
+- Gesamte visuelle Hierarchie.
+- Klarheit des Layouts.
+- Abstände und Ausrichtung.
+- Schriftgrössen und Lesbarkeit.
+- Kontrast.
+- Farbkonsistenz.
+- Lesbarkeit der Diagrammachsen.
+- Sichtbarkeit der drei Graphverläufe.
+- Darstellung bei minimalen und maximalen Versuchsparametern.
+- Sichtbarkeit der Zielmarkierung.
+- Lesbarkeit der Messwerte.
+- Dynamische Legende.
+- Klarheit der Einzel- und Vergleichsansicht.
+- Verständlichkeit des Vergleichszählers.
+- Erkennbarkeit gesperrter Bedienelemente.
+- Intuitive Bedienbarkeit für Schülerinnen und Schüler des 7. Schuljahrs.
+- Eignung für eine Unterrichtsprojektion.
+
+Besonders sorgfältig prüfen, ob die Benutzeroberfläche ohne zusätzliche mündliche Bedienungsanweisung verständlich ist.
+
+Ein besonderes Augenmerk gilt der Frage, ob klar erkennbar ist, dass zunächst unterschiedliche Bewegungsarten vollständig abgeschlossen werden müssen, bevor der Vergleich verfügbar wird.
+
+Bei Bedarf kleine, platzsparende Hinweise oder gezielte Beschriftungsverbesserungen vorschlagen. Keine unnötigen zusätzlichen Panels oder umfassende Neugestaltung.
+
+Die bestehende Zielmarkierung nur dann verändern, wenn dadurch ein konkreter didaktischer oder gestalterischer Mehrwert entsteht.
+
+Die feste Skalierung beibehalten.
+
+Die bereits korrigierte dynamische Legende beibehalten.
+
+Falls Änderungen erforderlich sind, diese möglichst gesammelt und mit geringem Regressionsrisiko umsetzen.
+
+Tatsächliche Projektionstests ausschliesslich dann als durchgeführt deklarieren, wenn ich diese tatsächlich durchgeführt und bestätigt habe.
+
+## 9.4 – Abschliessende Gesamtregression und Testreproduzierbarkeit
+
+Entwickle eine möglichst effiziente, aber vollständige abschliessende Teststrategie.
+
+Die bisherigen erfolgreichen Tests bilden die Grundlage. Keine umfangreiche Wiederholung sämtlicher manueller Checklisten ohne konkreten Anlass.
+
+Überprüfe:
+
+- Alle 13 bestehenden Modelltests.
+- Alle acht aktuellen Regressionstestmethoden aus Schritt 8.4.
+- Die weiterhin relevanten Testabdeckungen aus Schritt 7.4.
+- Kompatibilität der Testskripte mit dem aktuellen Programmstand.
+- Sämtliche durch Schritt 9 gegebenenfalls veränderten Funktionen.
+- Kritische End-to-End-Abläufe der Applikation.
+- Erfolgreichen Start der tatsächlichen lokalen Endfassung.
+
+Prüfe insbesondere, ob die bisherigen externen Regressionstests für die finale Abgabe in einer einzigen sinnvoll strukturierten zusätzlichen Testdatei zusammengeführt oder durch eine andere einfache reproduzierbare Lösung erhalten werden sollten.
+
+Dabei:
+
+- Vorhandene Tests möglichst wiederverwenden.
+- Keine künstliche Erhöhung der Anzahl Testmethoden.
+- Keine unnötigen Doppelungen.
+- Keine zusätzlichen Fremdbibliotheken.
+- Mock-Tests klar von echten grafischen Tests unterscheiden.
+- Reproduzierbarkeit für andere Personen berücksichtigen.
+- Testdateien nicht unnötig mit der eigentlichen Anwendungslogik vermischen.
+- Die Entscheidung über die dauerhafte Ablage der Tests technisch begründen.
+
+Falls ein neuer Test erforderlich ist, diesen zunächst im KI-Arbeitsbereich tatsächlich ausführen, soweit möglich.
+
+Anschliessend muss ich die Tests auf meinem tatsächlichen lokalen Programmstand ausführen.
+
+Ein neuer automatisierter Gesamttest darf nicht ausschliesslich bereits implementierte Formeln mit denselben Formeln vergleichen. Wo sinnvoll, unabhängige mathematische Referenzwerte und konkrete erwartete Zustände verwenden.
+
+## 9.5 – Dokumentation und Git-Versionierung
+
+Nach erfolgreicher Qualitätssicherung:
+
+- ENTWICKLUNGSPROTOKOLL.md vollständig ergänzen.
+- KI_Deklaration.md separat vollständig ergänzen.
+- Tatsächlich vorgenommene Änderungen dokumentieren.
+- Festgestellte, behobene und bewusst nicht bearbeitete Probleme unterscheiden.
+- Tatsächlich durchgeführte Tests und deren Grenzen dokumentieren.
+- Technische Entscheidungen und relevante Konzepte für die spätere Lernphase festhalten.
+- Versionsstatus von Schritt 8 gegebenenfalls nachtragen.
+- Einen aussagekräftigen Commit erstellen, sofern Änderungen vorgenommen wurden.
+- GitHub-Push über PyCharm durchführen.
+- Repository-Inhalt überprüfen.
+
+Keine unnötigen oder leeren Commits erzwingen.
+
+Falls keine Programmänderungen erforderlich sind, kann der Commit auf die abschliessende Dokumentation und gegebenenfalls reproduzierbare Tests beschränkt werden.
+
+## 9.6 – Übergabe an Schritt 10
+
+Erstelle einen vollständigen Übergabeprompt für den finalen Hauptentwicklungsschritt.
+
+Dieser soll den tatsächlich erreichten Programmstand, die bestätigten Tests, alle verbleibenden Abgabeaufgaben und die noch offenen Dokumentationspunkte enthalten.
+
+# 13. Empfohlene Zeitplanung für Schritt 9
+
+| Teilschritt | Planbudget |
+|---|---:|
+| 9.1 – Versionskontrolle und Prüfung des tatsächlichen Codes | 10 min |
+| 9.2 – Code- und Architekturprüfung | 10 min |
+| 9.3 – Visuelle und didaktische Qualitätskontrolle | 15 min |
+| 9.4 – Gesamtregression und Testreproduzierbarkeit | 15 min |
+| 9.5 – Dokumentation und Versionierung | 7 min |
+| 9.6 – Übergabeprompt | 3 min |
+| Gesamt | 60 min |
+
+Dies sind Planwerte, keine tatsächlich gemessene Arbeitszeit.
+
+Passe die Unterteilung bei Bedarf pragmatisch an den tatsächlichen Programmstand an.
+
+Wenn die Anwendung bereits sämtliche Qualitätsanforderungen erfüllt, keine unnötigen Arbeiten erzeugen, um das Zeitbudget auszuschöpfen.
+
+# 14. Technische Hinweise und Befehle
+
+Programmstart im PyCharm-Terminal:
+
+```bash
+python main.py
+```
+
+Die PyCharm-Run-Funktion zeigte früher teilweise kein sichtbares Fenster. Die genaue Ursache ist nicht abschliessend geklärt. Der Terminalstart funktioniert.
+
+Syntaxkontrolle:
+
+```bash
+python -m py_compile main.py motion.py visualization.py test_motion.py
+```
+
+Modelltests:
+
+```bash
+python -m unittest -v test_motion
+```
+
+Aktueller externer Regressionstest:
+
+```bash
+python ~/Downloads/BewegungsLabor_Test_8_4.py
+```
+
+Älterer Regressionstest aus Schritt 7:
+
+```bash
+python < "$HOME/Downloads/BewegungsLabor_Test_7_4.py"
+```
+
+Den älteren Test erst nach Überprüfung seiner Kompatibilität mit den aktuellen Funktionsschnittstellen verwenden.
+
+Git-Kontrollen:
+
+```bash
+git status -sb
+git diff --check
+git diff --stat
+git log -3 --oneline
+```
+
+GitHub-Push über PyCharm:
+
+Git → Push → Push
+
+Der direkte Push über das Terminal verlangte früher eine Authentifizierung.
+
+Bei technischen Fehlern zuerst tatsächlich gespeicherten Code prüfen, beispielsweise:
+
+```bash
+cat main.py
+```
+
+Oder gezielt nach Funktionsdefinitionen und Funktionsaufrufen suchen.
+
+Bekannte frühere Fehler:
+
+- Veralteter Aufruf vis.init_fonts() statt vis.setup_visualization().
+- Versehentlich gelöschte Konstante GRAPH_SAMPLES_PER_SECOND.
+- Zusätzliche Leerzeile am Dateiende.
+- Überlappende Legendenbeschriftungen aufgrund fester Offsets.
+- Die macOS-Secure-Coding-Warnung war nicht die Ursache eines damaligen Startfehlers.
+
+# 15. PHSG-Qualitätsanforderungen
+
+Offizielle Modulunterlagen im ChatGPT-Projekt:
+
+- Bewertungsraster (1).pdf
+- 01_input_kickoff_hs26.pdf
+- 02-01_LNW_hs1.pdf
+
+Diese Unterlagen sind für die Bewertung massgeblich.
+
+Acht Bewertungskriterien mit jeweils maximal drei Punkten:
+
+## Produkt
+
+1. Funktionalität.
+2. Outcome / Wirkung.
+3. Interaktivität.
+4. Architektur / Aufbau.
+
+## Prozess
+
+5. Kollaboration / Versionierung.
+6. Einbezug der Learnings aus den Checkpoints.
+
+## Präsentation
+
+7. Präsentationstechnik.
+8. Fachliche Sicherheit.
+
+Maximal 24 Punkte, mindestens 14 Punkte zum Bestehen.
+
+Schritt 9 soll insbesondere die vier Produktkriterien gezielt absichern.
+
+Die abschliessende Beurteilung des Projekts darf jedoch nicht ausschliesslich aufgrund technischer Tests erfolgen.
+
+Die verbindliche Projekteingabe ist eine Bewertungsreferenz.
+
+Die später vorgenommene Erweiterung um Durchschnittsgeschwindigkeit und Versuchsdauer muss didaktisch und technisch nachvollziehbar begründet werden.
+
+Die ursprüngliche verbindliche Projekteingabe und das konkrete Checkpoint-Feedback liegen im bisherigen Entwicklungskontext noch nicht vollständig vor.
+
+Eine gegebenenfalls erforderliche formelle Anpassung des Projektvorhabens muss anhand der tatsächlichen Unterlagen und Kommunikation geklärt werden.
+
+Keine Zustimmung des Dozenten, keine Checkpoint-Rückmeldungen und keine tatsächlichen Unterrichtserfahrungen erfinden.
+
+Die bewusste Entscheidung gegen das optionale Geschwindigkeit-Zeit-Diagramm soll als begründete Beschränkung auf den didaktischen Kern und als mögliche spätere Ausbaumöglichkeit dokumentiert werden.
+
+# 16. Didaktischer Kern des BewegungsLabors
+
+Die Applikation ist nicht bloss eine Animation, sondern ein interaktives Werkzeug zur Untersuchung physikalischer Zusammenhänge.
+
+Schülerinnen und Schüler können:
+
+- Unterschiedliche Bewegungsverläufe beobachten.
+- Vermutungen über Graphformen formulieren.
+- Versuchseinstellungen verändern.
+- Zusammenhänge zwischen Weg, Zeit und Geschwindigkeit untersuchen.
+- Die drei Bewegungsarten unter kontrollierten Bedingungen vergleichen.
+- Erkennen, dass gleicher Gesamtweg und gleiche Versuchsdauer nicht denselben Bewegungsverlauf voraussetzen.
+- Die momentane Geschwindigkeit mit der Steigung des Weg-Zeit-Graphen in Verbindung bringen.
+- Eigene Vermutungen experimentell überprüfen.
+
+Die Einstellungsmöglichkeiten dienen dem selbstständigen Experimentieren.
+
+Die Vergleichslogik stellt sicher, dass ausschliesslich Bewegungsversuche mit identischen Parametern direkt verglichen werden.
+
+Die feste Achsenskalierung unterstützt die Vergleichbarkeit auch zwischen unterschiedlichen Versuchsbedingungen.
+
+Diese didaktische Zielsetzung bei allen Qualitätsentscheidungen berücksichtigen.
+
+Keine zusätzliche Unterrichtseinheit oder umfangreiche didaktische Begleitdokumentation in Schritt 9 entwickeln.
+
+# 17. Verbleibender Hauptentwicklungsschritt 10
+
+Schritt 10 – Dokumentation und Projektabschluss.
+
+Planbudget: 75 Minuten.
+
+Vorgesehene Arbeiten:
+
+- README.md erstellen.
+- requirements.txt erstellen.
+- Tatsächlich benötigte Python- und Java-Voraussetzungen nachvollziehbar dokumentieren.
+- Installation, Programmstart und Bedienung dokumentieren.
+- Testausführung reproduzierbar beschreiben.
+- KI-Deklaration von Schritt 1 anhand des tatsächlichen ursprünglichen Chats vervollständigen.
+- Gesamtes Entwicklungsprotokoll kontrollieren.
+- Vollständige KI-Deklaration gemäss PHSG-Vorgaben überprüfen.
+- Verbindliche Projekteingabe und tatsächliche Checkpoint-Learnings berücksichtigen.
+- Finale Git-Versionierung.
+- GitHub-Repository überprüfen.
+- Aussagekräftige aktuelle Screenshots erstellen.
+- ZIP-Archiv mit aktuellem Code und sinnvoller Dokumentation erstellen.
+- Inhalt des ZIP-Archivs vollständig kontrollieren.
+- Keine .venv, unnötigen Cache-Dateien, Zugangsdaten oder sonstigen nicht erforderlichen lokalen Dateien aufnehmen.
+- Mahara-Ansicht «Projekt Applikation» in der Sammelmappe «Medienkompetenzportfolio Sek I» erstellen bzw. vervollständigen.
+- GitHub-Link, Screenshots und ZIP-Archiv gemäss Bewertungsraster ablegen.
+- Abgabefähigkeit abschliessend kontrollieren.
+
+Die offiziellen Modulunterlagen verlangen die Deklaration KI-generierter Codeblöcke mit Prompt und Quelle sowie die Deklaration verwendeter Fremdbibliotheken und fremder Codeschnipsel.
+
+Das Bewertungsraster nennt den 14.12.2026 als Abgabetermin mit individuellem Termin. Die LNW-Unterlagen verlangen ausserdem eine Abgabe 48 Stunden vor der mündlichen Prüfung.
+
+Der konkrete individuelle Prüfungstermin ist im bisherigen Entwicklungskontext nicht bekannt.
+
+Die tatsächlich gültige individuelle Abgabefrist anhand meiner Angaben beziehungsweise offizieller Kommunikation berücksichtigen.
+
+# 18. Anschliessende separate Lern- und Prüfungsvorbereitungsphase
+
+Erst nach Fertigstellung der Applikation beginnt die systematische Erarbeitung meines Programmierverständnisses.
+
+Verwende dafür:
+
+- Den tatsächlich finalen vollständigen Programmcode.
+- Das vollständige Entwicklungsprotokoll.
+- Die vollständige KI-Deklaration.
+- Die offiziellen PHSG-Bewertungskriterien.
+- Die tatsächliche verbindliche Projekteingabe und vorhandene Checkpoint-Unterlagen.
+
+Erarbeite einen systematischen, didaktisch aufgebauten Lernleitfaden zum gesamten Programm.
+
+Erkläre zunächst die Gesamtarchitektur und anschliessend sämtliche relevanten:
+
+- Programmdateien.
+- Funktionen.
+- Funktionsparameter.
+- Variablen.
+- Konstanten.
+- Datenstrukturen.
+- Algorithmen.
+- Kontrollstrukturen.
+- Physikalischen Grundlagen.
+- Grafischen Koordinatenumrechnungen.
+- Zustandsübergänge.
+- Mausinteraktionen.
+- Zeitmessung.
+- Graphpunktberechnungen.
+- Speicher- und Vergleichslogiken.
+- Testverfahren.
+- Technischen Entscheidungen.
+- Entwicklungsschritte.
+
+Erkläre sowohl, was der Code macht, als auch, weshalb er entsprechend aufgebaut wurde.
+
+Sämtliche Erklärungen am tatsächlichen finalen Code und nicht an früheren Entwürfen ausrichten.
+
+Anschliessend:
+
+- Verständnisfragen.
+- Transferaufgaben.
+- Realistische Simulationen des mündlichen Fachgesprächs.
+- Vorbereitung der Präsentation.
+
+Offizielle Prüfungsstruktur:
+
+- Demo: 5 Minuten, maximal 7 Minuten.
+- Fachgespräch: ungefähr 7 Minuten.
+
+Die Präsentation umfasst die Anwendungs-, Entwicklungs- und Prozessperspektive.
+
+Ziel: Ich kann meinen gesamten Programmcode selbstständig nachvollziehen, erklären und begründen.
+
+# 19. Beginn des aktuellen Entwicklungsschritts
+
+Prüfe zunächst sämtliche neu hochgeladenen Dateien maximal gründlich und sorgfältig gegen den hier beschriebenen Entwicklungsstand.
+
+Verwende die tatsächlichen Dateien als massgebliche Quelle.
+
+Kläre den Versionsstatus von Schritt 8 anhand von git status und git log. Falls Commit, Push und Repository-Kontrolle noch ausstehen, schliesse diese vor neuen Codeänderungen ab.
+
+Berücksichtige insbesondere, dass:
+
+- Sämtliche vorgesehenen Kernfunktionen bereits implementiert sind.
+- Die bisherige Applikation lokal erfolgreich funktioniert.
+- Bereits sehr umfangreiche automatisierte und manuelle Tests durchgeführt wurden.
+- Die dynamische Legende erfolgreich korrigiert wurde.
+- Das Geschwindigkeit-Zeit-Diagramm definitiv gestrichen wurde.
+- Die Abgabe unmittelbar bevorsteht.
+- Noch ein vollständiger Hauptentwicklungsschritt für Dokumentation und Abgabe vorgesehen ist.
+- Die spätere Prüfungsvorbereitung strikt von der Entwicklung getrennt bleibt.
+
+Entwickle auf dieser Grundlage eine maximal sorgfältige, aber effiziente abschliessende Qualitätssicherungsstrategie.
+
+Priorisiere festgestellte Probleme nach ihrer Bedeutung für:
+
+1. Fachliche Korrektheit.
+2. Funktionsfähigkeit und Stabilität.
+3. PHSG-Bewertungskriterien.
+4. Interaktivität und didaktischen Nutzen.
+5. Verständlichkeit und visuelle Qualität.
+6. Reproduzierbarkeit und Abgabereife.
+7. Spätere Erklärbarkeit des Programmcodes.
+
+Gib mir eine knappe Übersicht der konkret vorgesehenen Teilschritte.
+
+Beginne anschliessend ausschliesslich mit dem ersten erforderlichen, direkt ausführbaren Teilschritt von Schritt 9 und warte danach auf meine Rückmeldung.
+
+Vermeide unnötige Wiederholungen, unnötige Erweiterungen und unverhältnismässige Perfektionierung.
+
+Unser Ziel ist eine fachlich, technisch, didaktisch und gestalterisch möglichst ausgereifte, zuverlässig funktionierende und vollständig abgabefähige Applikation.

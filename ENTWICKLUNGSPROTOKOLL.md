@@ -2007,6 +2007,217 @@ Commit, Push und Repository-Kontrolle für Schritt 8 noch ausstehend.
 
 ---
 
+# Schritt 9 – Testing und abschliessender Feinschliff
+
+Datum: 13.12.2026. Planbudget: 60 Minuten (keine gemessene Arbeitszeit).
+
+## Entwicklungsziel
+
+Die bereits funktionsfähige Applikation abschliessend fachlich, technisch,
+visuell und didaktisch absichern. Keine Erweiterung des Funktionsumfangs.
+Die dauerhafte Reproduzierbarkeit der Tests sicherstellen.
+
+## 9.1 – Versionskontrolle und Ist-Stand
+
+Zu Beginn zeigten die lokal übermittelten Git-Ausgaben den Commit
+`97bb47b` (Implement motion selection and interactive parameter controls)
+als HEAD und origin/main. main.py, visualization.py und beide
+Dokumentationsdateien waren geändert; git diff --check war ohne Ausgabe.
+
+Der Studierende bestätigte anschliessend alle sechs Abschlusskontrollen:
+Übernahme beider Dokumente, Commit, Push über PyCharm, Kontrolle auf
+GitHub und sauberer synchronisierter Git-Status. Schritt 8 ist damit
+vollständig versioniert. Commit-Nachricht:
+`Implement completed trial comparison and streamline diagram layout`.
+Die neue Commit-ID wurde nicht übermittelt.
+
+## 9.2 – Code- und Architekturprüfung
+
+Grundlage: die zu Beginn von Schritt 9 hochgeladenen vier Original-
+Python-Dateien. Prüfung der Modellgleichungen, Zeit- und Zustandslogik,
+Graphberechnung, Speicher- und Vergleichslogik, Trefferbereiche und
+Schnittstellen. Kein grundlegender Architekturumbau erforderlich.
+
+In motion.py wurden die ungenutzten Konstanten TRACK_LENGTH (50 m aus
+dem ursprünglichen Festwertmodell) und START_POSITION entfernt. Der
+Kommentar zu SIMULATION_DURATION wurde präzisiert; die Standarddauer
+und sämtliche physikalischen Funktionen blieben unverändert.
+
+Bewusst beibehalten: drei Anwendungsdateien, globale Zustandsvariablen,
+parametrisierte Funktionen, feste Darstellungsskalen, vorhandene
+Graphpunktberechnung und dynamische Legendengeometrie. Keine komplexere
+Klassenarchitektur oder Leistungsoptimierung ohne konkreten Bedarf.
+
+Der Studierende bestätigte alle neun Kontrollpunkte einschliesslich
+Syntax, 13 Modelltests, Programmstart, vollständigem Standardversuch
+(10 s, 50 m, 5 m/s, Zähler 1/3) und Git-Diff-Kontrolle.
+
+## 9.3 – Visuelle und didaktische Qualitätskontrolle
+
+Sechs tatsächliche macOS-Screenshots vom 13.12.2026 dokumentieren den
+Startzustand, pausierten und abgeschlossenen Standardversuch sowie
+Vergleiche bei Standard-, Minimal- und Maximalparametern. Geprüft wurden
+visuelle Hierarchie, Ausrichtung, Lesbarkeit, Farbzuordnung, Zielmarkierung,
+Diagrammachsen, Graphformen, Legende, Bedienelemente und Messwerte.
+
+- Standard: 5 m/s, 10 s, 50 m. Der pausierte Screenshot zeigt 5,1 s,
+  25,3 m und 5,0 m/s (einzeln gerundete Messwerte).
+- Minimum: 2 m/s, 5 s, 10 m. Die drei Graphen bleiben erkennbar,
+  liegen aufgrund der bewusst festen Skalen eng beieinander.
+- Maximum: 8 m/s, 15 s, 120 m. Die Graphen nutzen den gesamten
+  Diagrammbereich. Der Screenshot zeigt die verzögerte Bewegung mit
+  0,0 m/s Endgeschwindigkeit, nicht die beschleunigte mit 16,0 m/s.
+- Die dynamische Legende weist in den gezeigten Vergleichen keine
+  sichtbaren Überlappungen auf. Im Standardvergleich ist der aktuelle
+  Einzelversuch im Zustand idle; die gespeicherten Graphen bleiben sichtbar.
+
+Die grafische Gesamtgestaltung wurde beibehalten. Verbesserungspotenzial
+bestand bei der Verständlichkeit des deaktivierten Vergleichsbuttons.
+Die KI schlug zunächst dynamische Hinweise für null bzw. einen gespeicherten
+Versuch vor. Diese erste Fassung wurde in 9.4 weiter korrigiert.
+
+## 9.4 – Gesamtregression und Testreproduzierbarkeit
+
+### Endgültige Vergleichsbeschriftung
+
+Bei der Prüfung der zunächst vorgeschlagenen Beschriftung wurde ein
+Randfall identifiziert: Während eines laufenden oder pausierten Versuchs
+mit mindestens zwei gespeicherten Bewegungsarten hätte die erste Fassung
+fälschlich «Noch 1 Versuch» angezeigt.
+
+Die endgültige Funktion draw_comparison() in visualization.py verwendet:
+
+| Bedingung (in dieser Prüf-Reihenfolge) | Beschriftung |
+|---|---|
+| Vergleich aktiv | Einzelansicht |
+| Vergleich verfügbar | Graphen vergleichen |
+| 0 gespeicherte Arten | 2 Bewegungsarten nötig |
+| 1 gespeicherte Art | Noch 1 andere Art |
+| Sonst (mind. 2 Arten, laufend oder pausiert) | Vergleich gesperrt |
+
+Die Verfügbarkeit wird unverändert von main.py bestimmt. Die Beschriftung
+verdeutlicht, dass unterschiedliche Arten vollständig durchzuführen sind.
+Keine Änderung der Speicher-, Zustands- oder Vergleichslogik.
+
+### Eigene gestalterische Entscheidung des Studierenden
+
+Anhand eines weiteren tatsächlichen Screenshots der Versuchseinstellungen
+entschied der Studierende, die kleinen Grenzwertbeschriftungen unter
+beiden Schiebereglern (2 und 8; 5 und 15) zu entfernen. Die aktuelle
+Einstellung bleibt rechts mit Einheit sichtbar. Ziel: weniger visuelle
+Unruhe und keine Nähe bzw. Überlagerung mit dem Reglerknopf.
+
+Die KI gab die exakte Löschanweisung für die beiden draw_text()-Aufrufe
+unter «Beschriftung der Grenzwerte» in draw_slider(). Die Reglergeometrie,
+Wertebereiche, Schrittweiten und Trefferbereiche blieben unverändert.
+Der Studierende bestätigte die sechs zusätzlichen Kontrollpunkte.
+
+### Dauerhafte Regressionstests
+
+Neue Datei: test_simulation.py (unittest, unittest.mock und weitere
+Python-Standardbibliotheksmodule). Keine zusätzliche Fremdbibliothek.
+Die bisherigen externen Testskripte aus 7.4 und 8.4 lagen der KI nicht als
+Originaldateien vor. Die neue Datei wurde anhand der dokumentierten
+Prüfbereiche und der aktuellen Anwendungsdateien neu entwickelt; sie ist
+keine wörtliche Zusammenführung der alten Skripte.
+
+| Testmethode | Prüfschwerpunkt |
+|---|---|
+| test_time_and_completion | Zeit, Pause, Weiter, Abschlussvorrang, einmalige Speicherung |
+| test_series_lifecycle | Abbruch, Wiederholung, Reset, Vergleich, neue Versuchsreihe |
+| test_availability_and_comparison_labels | 16 Zustands-/Zählerkombinationen, Beschriftungen und Steuerung |
+| test_all_saved_graphs | 231 vollständige Graphen, analytische Sollwerte |
+| test_partial_graph_and_coordinates | Abtastung, Endpunkt, Koordinatenumrechnung |
+| test_mouse_and_sliders | Maus, Reglerstufen, Drag-Grenzen, Sperrungen |
+| test_draw_dispatch_and_measurements | Messwerte und Datenübergabe an Darstellung |
+| test_diagram_and_legend | Einzel-/Vergleichsgraphen, Endpunkte und Legendengeometrie |
+
+Die Tests laden separate Modulinstanzen mit simuliertem py5 und
+kontrollierter Zeitquelle. Reproduzierbare Ausführung ohne GUI und ohne
+reale Wartezeiten. test_motion.py bleibt unverändert.
+
+### Bestätigte lokale Tests
+
+Der Studierende bestätigte am Ende von 9.4 sämtliche zuvor vorgegebenen
+Kontrollpunkte einschliesslich der acht Abschlusskontrollen, 18 grafischen
+Kontrollpunkte und sechs zusätzlichen Kontrollen der Reglerbereinigung.
+Alle 21 automatisierten Testmethoden (13 Modelltests, 8 Regressionstests)
+bestanden laut ausdrücklicher lokaler Bestätigung. Geprüft wurden auch der
+erneute Programmstart, die vollständige Standard-Versuchsreihe, die
+Vergleichsbeschriftung während einer Wiederholung, Pause und Weiter sowie
+der Maximalversuch mit beschleunigter Bewegung (15 s, 120 m, 16 m/s).
+Die Standardkonfiguration wurde wieder eingestellt; git diff --check
+wurde ohne Ausgabe bestätigt.
+
+Befehle:
+
+```bash
+python -m py_compile main.py motion.py visualization.py test_motion.py test_simulation.py
+python -m unittest discover -v
+python main.py
+git diff --check
+```
+
+### Erneute KI-Kontrolle bei der Dokumentation (9.5)
+
+Am 13.12.2026 wurden temporäre Kopien der vier zu Beginn hochgeladenen
+Originaldateien mit der tatsächlich bereitgestellten test_simulation.py
+und den beschriebenen Änderungen aus 9.2–9.4 geprüft. Python 3.13.5:
+Syntax aller fünf Dateien erfolgreich; Ran 21 tests in 0.149s, OK.
+Die beiden ursprünglichen Dokumente und Python-Uploads wurden dabei
+nicht verändert. Dies ist eine rekonstruierte Endfassung, kein Nachweis
+der Bytegleichheit mit dem lokalen Projekt. Die Tests simulieren py5 und
+Schriftbreiten; sie ersetzen keine tatsächliche macOS-GUI-Prüfung.
+
+77 Parameterkombinationen, 231 Bewegungsszenarien, 231 Graphen und 16
+Zustandskombinationen sind Prüfumfänge innerhalb der Testmethoden und
+keine zusätzlich zu 21 zu addierenden unabhängigen Tests.
+
+### Grenzen und verbleibende Punkte
+
+Keine instrumentelle Messung von Bildrate, Latenz oder Zeitgenauigkeit;
+kein bestätigter realer Unterrichts- oder Beamer-Test. Die didaktische
+und visuelle Beurteilung stützt sich auf Code, Screenshots und lokale
+Funktionskontrollen. Die Screenshots wurden vor der finalen
+Beschriftungsänderung bzw. Reglerbereinigung erstellt; aktuelle Bilder
+für die Abgabe sind in Schritt 10 aufzunehmen. Die ursprüngliche
+verbindliche Projekteingabe, allfällige Änderungsgenehmigung und konkrete
+Checkpoint-Rückmeldungen bleiben anhand realer Unterlagen zu klären.
+
+## Später zu erarbeitende Konzepte
+
+- Bereinigung nicht mehr verwendeter Konstanten; Unterschied zwischen
+  Modellparametern, Standardwerten und Darstellungsgrenzen.
+- Zustandsabhängige Beschriftung und Reihenfolge von if/elif/else;
+  Trennung von Darstellungslogik und tatsächlicher Bedienfreigabe.
+- Wiederverwendung einer Zeichenfunktion für beide Regler; Trennung
+  von Darstellung, Eingabebereich und physikalischer Berechnung.
+- Regressionstest, Testabdeckung, unittest discovery, Mock, patch,
+  importlib, isolierte Modulinstanzen und kontrollierte Zeitquelle.
+- Analytische Sollwerte, Subtests und Unterschied zwischen Modell-,
+  Mock- und realen GUI-Tests.
+
+## 9.5 – Dokumentation und Versionierung
+
+Technische Implementierung und lokale Abschlusskontrollen von 9.1–9.4
+bestätigt. Diese Ergänzung und die separate KI-Deklaration wurden zur
+Übernahme in PyCharm erstellt. Vorgesehene Commit-Nachricht:
+`Finalize usability refinements and add reproducible regression tests`.
+Commit, Push und Repository-Kontrolle von Schritt 9 stehen zum Zeitpunkt
+dieser Dokumentation noch aus; sie werden erst nach tatsächlicher
+Bestätigung als abgeschlossen vermerkt.
+
+## 9.6 – Übergabe und Abgrenzung
+
+Die eigentliche Programmierung ist nach den bestätigten Funktionskontrollen
+abgeschlossen, sofern keine neuen Fehler auftreten. Schritt 10 dient
+README, requirements.txt, vollständiger KI-Deklaration (Schritt 1 noch
+anhand Originalchat zu ergänzen), finaler Versionierung, Screenshots,
+ZIP-Archiv und Mahara-Abgabe. Die systematische Lernphase folgt getrennt.
+Übergabeprompt folgt nach Bestätigung der Versionierung von Schritt 9.
+
+---
+
 # Aktuelle Softwarearchitektur
 
 ## main.py
@@ -2033,9 +2244,14 @@ und Regler.
 
 ## test_motion.py
 
-Automatisierte Überprüfung des physikalischen Modells. Externe
-Regressionstestskripte aus den Schritten 7.4 und 8.4 ergänzen die
-Kontrollen; sie liegen ausserhalb des eigentlichen Projektordners.
+13 automatisierte Testmethoden für das physikalische Modell.
+
+## test_simulation.py
+
+8 reproduzierbare Regressionstestmethoden für Programmsteuerung,
+Interaktion und Darstellung mit simulierter Zeit und simuliertem py5.
+Beide Testdateien sind Bestandteil des lokalen Projekts; die älteren
+externen Skripte aus 7.4 und 8.4 bleiben ausserhalb.
 
 ## README.md
 
@@ -2062,9 +2278,9 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 
 6. Simulationssteuerung – abgeschlossen und versioniert
 7. Bewegungsauswahl und Parametersteuerung – abgeschlossen und versioniert
-8. Vergleichsmodus – technisch abgeschlossen und lokal getestet; Dokumentation zur Übernahme erstellt, Versionierung ausstehend
-9. Testing und Feinschliff
-10. Dokumentation und Abschluss
+8. Vergleichsmodus – abgeschlossen und versioniert (bestätigt in 9.1)
+9. Testing und Feinschliff – technisch abgeschlossen und lokal getestet; Dokumentation zur Übernahme erstellt, Versionierung und Übergabe ausstehend
+10. Dokumentation und Abschluss – geplant
 
 Nach Fertigstellung beginnt die separate Phase der
 Erarbeitung des Programmierverständnisses anhand

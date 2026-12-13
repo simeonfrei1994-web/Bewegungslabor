@@ -7,10 +7,8 @@ Berechnungen der Simulation.
 
 from math import isfinite
 
-# Gemeinsame Simulationsparameter (SI-Einheiten)
-SIMULATION_DURATION = 10.0  # Sekunden
-TRACK_LENGTH = 50.0         # Meter
-START_POSITION = 0.0        # Meter
+# Standard-Versuchsdauer (Sekunden)
+SIMULATION_DURATION = 10.0
 
 
 # Zentrale Datenstruktur der drei Bewegungsarten

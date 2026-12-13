@@ -758,19 +758,6 @@ def draw_slider(slider_key, value, enabled):
         14, color
     )
 
-    # Beschriftung der Grenzwerte
-    draw_text(
-        minimum, x1, label_y + 31,
-        12, TEXT_SECONDARY,
-        align=py5.CENTER
-    )
-
-    draw_text(
-        maximum, x2, label_y + 31,
-        12, TEXT_SECONDARY,
-        align=py5.CENTER
-    )
-
 
 def draw_settings(average_speed, duration, enabled):
     """Zeichnet die Versuchseinstellungen passend zum Zustand."""
@@ -897,7 +884,16 @@ def draw_comparison(completed_count, comparison_enabled, comparison_active):
 
     draw_panel(COMPARISON_PANEL)
 
-    label = "Einzelansicht" if comparison_active else "Graphen vergleichen"
+    if comparison_active:
+        label = "Einzelansicht"
+    elif comparison_enabled:
+        label = "Graphen vergleichen"
+    elif completed_count == 0:
+        label = "2 Bewegungsarten nötig"
+    elif completed_count == 1:
+        label = "Noch 1 andere Art"
+    else:
+        label = "Vergleich gesperrt"
 
     draw_button(
         *COMPARISON_BUTTON,
@@ -914,7 +910,6 @@ def draw_comparison(completed_count, comparison_enabled, comparison_active):
         TEXT_SECONDARY,
         align=py5.RIGHT
     )
-
 
 
 # ============================================================
