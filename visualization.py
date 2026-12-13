@@ -49,6 +49,15 @@ RESET_BUTTON = (
 )
 
 
+# Schaltfläche für den Vergleichsmodus
+COMPARISON_BUTTON = (
+    COMPARISON_PANEL[0] + PADDING,
+    COMPARISON_PANEL[1] + 10,
+    245, 36
+)
+
+
+
 # Bewegungsstrecke
 TRACK_X1 = MARGIN + 64
 TRACK_X2 = MARGIN + LEFT_WIDTH - 32
@@ -69,7 +78,6 @@ MAX_DURATION = 15
 # Feste physikalische Darstellungsskalen
 MAX_DISTANCE = MAX_SPEED * MAX_DURATION
 MAX_TIME = MAX_DURATION
-MAX_VELOCITY = 20
 
 
 # ============================================================
@@ -401,8 +409,9 @@ def draw_track(motion_key, position, total_distance):
 # 7. Weg-Zeit-Diagramm
 # ============================================================
 
-def draw_graph(motion_key, graph_points):
-    """Zeichnet den Weg-Zeit-Graphen und seinen aktuellen Endpunkt."""
+
+def draw_graph(motion_key, graph_points, show_endpoint=True):
+    """Zeichnet einen Weg-Zeit-Graphen mit optionalem Endpunkt."""
 
     if not graph_points:
         return
@@ -420,46 +429,96 @@ def draw_graph(motion_key, graph_points):
             color, 3
         )
 
-    # Aktuellen Endpunkt hervorheben
-    last_time, last_distance = graph_points[-1]
+    # Nur in der Einzelansicht den aktuellen Endpunkt hervorheben
+    if show_endpoint:
+        last_time, last_distance = graph_points[-1]
 
-    draw_circle(
-        plot_x(last_time),
-        plot_y(last_distance),
-        9,
-        color
-    )
+        draw_circle(
+            plot_x(last_time),
+            plot_y(last_distance),
+            9,
+            color
+        )
 
 
 
-def draw_diagram(motion_key, graph_points):
-    """Zeichnet das Weg-Zeit-Diagramm mit Achsen und Graph."""
+def draw_comparison_legend(completed_trials):
+    """Zeichnet die Legende mit automatisch berechneten Abständen."""
+
     x, y, w, h = DIAGRAM_PANEL
 
-    draw_panel(DIAGRAM_PANEL, "Diagramm")
+    line_width = 18
+    label_gap = 6
+    item_gap = 20
 
-    # Vorbereitete Diagrammumschaltung
-    tab_x = x + w - 316
+    # Nur abgeschlossene Bewegungsarten berücksichtigen
+    keys = [
+        key for key in MOTION_LABELS
+        if key in completed_trials
+    ]
 
-    draw_box(
-        tab_x, y + 12, 132, 32,
-        "#DBEAFE", "#93C5FD"
-    )
+    if not keys:
+        return
 
-    draw_text(
-        "Weg - Zeit",
-        tab_x + 66, y + 33,
-        SMALL_SIZE,
-        MOTION_COLORS["uniform"],
-        bold=True,
-        align=py5.CENTER
-    )
+    # Tatsächliche Breite der Beschriftungen ermitteln
+    py5.text_font(font_regular)
+    py5.text_size(SMALL_SIZE)
 
-    draw_button(
-        tab_x + 140, y + 12,
-        160, 32,
-        "Geschw. - Zeit"
-    )
+    item_widths = [
+        line_width + label_gap + py5.text_width(MOTION_LABELS[key])
+        for key in keys
+    ]
+
+    # Gesamte Legende rechtsbündig positionieren
+    total_width = sum(item_widths) + item_gap * (len(keys) - 1)
+
+    legend_x = x + w - PADDING - total_width
+    legend_y = y + 57
+
+    for key, item_width in zip(keys, item_widths):
+
+        draw_line(
+            legend_x, legend_y,
+            legend_x + line_width, legend_y,
+            MOTION_COLORS[key], 3
+        )
+
+        draw_text(
+            MOTION_LABELS[key],
+            legend_x + line_width + label_gap,
+            legend_y + 5,
+            SMALL_SIZE, TEXT_PRIMARY
+        )
+
+        legend_x += item_width + item_gap
+
+
+def draw_diagram(motion_key, graph_points,
+                 completed_trials, comparison_active):
+    """Zeichnet Achsen und die Einzel- oder Vergleichsansicht."""
+
+    x, y, w, h = DIAGRAM_PANEL
+
+    draw_panel(DIAGRAM_PANEL, "Weg-Zeit-Diagramm")
+
+    # Aktuelle Darstellungsart kennzeichnen
+    if comparison_active:
+        draw_text(
+            "Vergleich | Strecke und Messwerte: Einzelversuch",
+            x + w - PADDING, y + 28,
+            SMALL_SIZE, TEXT_SECONDARY,
+            align=py5.RIGHT
+        )
+
+        draw_comparison_legend(completed_trials)
+
+    else:
+        draw_text(
+            "Einzelansicht",
+            x + w - PADDING, y + 28,
+            SMALL_SIZE, TEXT_SECONDARY,
+            align=py5.RIGHT
+        )
 
     # Horizontale Rasterlinien und Wegskala
     for distance in range(0, MAX_DISTANCE + 1, 20):
@@ -528,9 +587,20 @@ def draw_diagram(motion_key, graph_points):
         align=py5.RIGHT
     )
 
-    # Dynamischen Weg-Zeit-Graphen zeichnen
-    draw_graph(motion_key, graph_points)
+    # Einzelgraph oder gespeicherte Vergleichsgraphen zeichnen
+    if comparison_active:
 
+        for key in MOTION_LABELS:
+
+            if key in completed_trials:
+                draw_graph(
+                    key,
+                    completed_trials[key],
+                    show_endpoint=False
+                )
+
+    else:
+        draw_graph(motion_key, graph_points)
 
 # ============================================================
 # 8. Auswahl der Bewegungsart
@@ -728,7 +798,8 @@ def draw_settings(average_speed, duration, enabled):
 # 10. Simulationssteuerung
 # ============================================================
 
-def draw_controls(simulation_state):
+
+def draw_controls(simulation_state, comparison_active):
     """Zeichnet die Steuerung passend zum Simulationszustand."""
 
     draw_panel(CONTROLS_PANEL, "Steuerung")
@@ -750,7 +821,7 @@ def draw_controls(simulation_state):
     draw_button(
         *RESET_BUTTON,
         "Reset",
-        enabled=simulation_state != "idle"
+        enabled=simulation_state != "idle" or comparison_active
     )
 
 
@@ -818,21 +889,25 @@ def draw_measurements(elapsed, position, speed):
 # 12. Vergleichsmodus
 # ============================================================
 
-def draw_comparison():
-    """Zeichnet den vorbereiteten Vergleichsbereich."""
 
+
+def draw_comparison(completed_count, comparison_enabled, comparison_active):
+    """Zeichnet Vergleichsschaltfläche und Versuchszähler."""
     x, y, w, h = COMPARISON_PANEL
 
     draw_panel(COMPARISON_PANEL)
 
+    label = "Einzelansicht" if comparison_active else "Graphen vergleichen"
+
     draw_button(
-        x + PADDING, y + 10,
-        245, 36,
-        "Graphen vergleichen"
+        *COMPARISON_BUTTON,
+        label,
+        enabled=comparison_enabled,
+        primary=comparison_active
     )
 
     draw_text(
-        "0 / 3",
+        f"{completed_count} / 3",
         x + w - PADDING,
         y + 34,
         TEXT_SIZE,
@@ -841,15 +916,21 @@ def draw_comparison():
     )
 
 
+
 # ============================================================
 # 13. Gesamte Benutzeroberfläche
 # ============================================================
 
 
 
+
+
+
+
 def draw_layout(motion_key, average_speed, duration,
                 elapsed, position, speed, total_distance,
-                graph_points, simulation_state, settings_enabled):
+                graph_points, simulation_state, settings_enabled,
+                completed_trials, comparison_enabled, comparison_active):
     """Zeichnet die vollständige Benutzeroberfläche."""
 
     py5.background(BACKGROUND)
@@ -862,15 +943,24 @@ def draw_layout(motion_key, average_speed, duration,
         total_distance
     )
 
-    draw_diagram(motion_key, graph_points)
+    draw_diagram(
+        motion_key,
+        graph_points,
+        completed_trials,
+        comparison_active
+    )
 
     draw_motion_selection(motion_key, settings_enabled)
 
     draw_settings(average_speed, duration, settings_enabled)
 
-    draw_controls(simulation_state)
+    draw_controls(simulation_state, comparison_active)
 
     draw_measurements(elapsed, position, speed)
 
-    draw_comparison()
+    draw_comparison(
+        len(completed_trials),
+        comparison_enabled,
+        comparison_active
+    )
 

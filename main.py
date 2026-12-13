@@ -31,7 +31,9 @@ elapsed_time = 0.0
 start_time = None
 active_slider = None
 
-
+# Abgeschlossene Versuche der aktuellen Versuchsreihe
+completed_trials = {}
+comparison_active = False
 
 # Initialisierung
 
@@ -49,6 +51,7 @@ def setup():
 
 # Zeitmessung und Simulationssteuerung
 
+
 def update_simulation_time():
     """Aktualisiert die Zeit nur während eines laufenden Versuchs."""
     global elapsed_time, start_time, simulation_state
@@ -61,13 +64,16 @@ def update_simulation_time():
     if elapsed_time >= duration:
         simulation_state = "finished"
         start_time = None
+        save_completed_trial()
+
 
 
 def toggle_simulation():
     """Startet, pausiert oder setzt den aktuellen Versuch fort."""
-    global simulation_state, start_time
+    global simulation_state, start_time, comparison_active
 
     if simulation_state == "idle" or simulation_state == "paused":
+        comparison_active = False
         start_time = monotonic() - elapsed_time
         simulation_state = "running"
 
@@ -80,10 +86,12 @@ def toggle_simulation():
             start_time = None
 
 
+
 def reset_simulation():
     """Setzt den aktuellen Versuch zurück, nicht seine Einstellungen."""
-    global elapsed_time, start_time, simulation_state
+    global elapsed_time, start_time, simulation_state, comparison_active
 
+    comparison_active = False
     elapsed_time = 0.0
     start_time = None
     simulation_state = "idle"
@@ -118,6 +126,16 @@ def create_graph_points(elapsed, position, v0, a):
     return points
 
 
+def save_completed_trial():
+    """Speichert den vollständigen Graphen der aktuellen Bewegungsart."""
+    parameters = motions[selected_motion]
+
+    completed_trials[selected_motion] = create_graph_points(
+        duration,
+        average_speed * duration,
+        parameters["v0"],
+        parameters["a"]
+    )
 
 # Darstellung
 
@@ -147,6 +165,9 @@ def draw():
     )
 
 
+
+
+
     vis.draw_layout(
         selected_motion,
         average_speed,
@@ -157,9 +178,11 @@ def draw():
         total_distance,
         graph_points,
         simulation_state,
-        settings_enabled=settings_are_editable()
+        settings_enabled=settings_are_editable(),
+        completed_trials=completed_trials,
+        comparison_enabled=comparison_is_available(),
+        comparison_active=comparison_active
     )
-
 
 # Mausinteraktion
 
@@ -179,6 +202,19 @@ def settings_are_editable():
     return simulation_state in ("idle", "finished")
 
 
+def comparison_is_available():
+    """Erlaubt den Vergleich ab zwei abgeschlossenen Bewegungsarten."""
+    return settings_are_editable() and len(completed_trials) >= 2
+
+
+def toggle_comparison():
+    """Wechselt zwischen Einzel- und Vergleichsansicht."""
+    global comparison_active
+
+    if comparison_is_available():
+        comparison_active = not comparison_active
+
+
 def select_motion(motion_key):
     """Wechselt die Bewegungsart und setzt den Versuch zurück."""
     global selected_motion
@@ -188,6 +224,7 @@ def select_motion(motion_key):
 
     selected_motion = motion_key
     reset_simulation()
+
 
 
 
@@ -207,7 +244,10 @@ def update_trial_settings(new_average_speed, new_duration):
     average_speed = new_average_speed
     duration = new_duration
 
+    # Neue Versuchsbedingungen beginnen eine neue Versuchsreihe.
+    completed_trials.clear()
     reset_simulation()
+
 
 
 def slider_value(slider_key, mouse_x):
@@ -237,6 +277,7 @@ def update_slider(slider_key, mouse_x):
         update_trial_settings(average_speed, value)
 
 
+
 def mouse_pressed():
     """Verarbeitet linke Mausklicks auf die Bedienelemente."""
     global active_slider
@@ -253,8 +294,12 @@ def mouse_pressed():
             toggle_simulation()
 
     elif point_in_bounds(mouse_x, mouse_y, vis.RESET_BUTTON):
-        if simulation_state != "idle":
+        if simulation_state != "idle" or comparison_active:
             reset_simulation()
+
+    # Vergleichsmodus
+    elif point_in_bounds(mouse_x, mouse_y, vis.COMPARISON_BUTTON):
+        toggle_comparison()
 
     # Bewegungsauswahl und Versuchseinstellungen
     elif settings_are_editable():

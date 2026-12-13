@@ -1762,6 +1762,249 @@ Git-Commit, GitHub-Push und Repository-Kontrolle von Schritt 7 sind
 noch nicht bestätigt. Status: technisch abgeschlossen; Versionierung
 ausstehend.
 
+Nachtrag (Schritt 8.0): Der Studierende bestätigte alle sechs
+Versionskontrollen, einschliesslich Commit, GitHub-Push und
+Repository-Kontrolle. Schritt 7 ist damit abgeschlossen und versioniert.
+Die konkrete Commit-ID von Schritt 7 wurde nicht übermittelt.
+
+---
+
+# Schritt 8 – Vergleichsmodus
+
+## Entwicklungsziel
+
+Abgeschlossene Bewegungsversuche unter identischen Versuchsbedingungen
+speichern und ihre vollständigen Weg-Zeit-Graphen gemeinsam darstellen.
+Der Vergleich soll die Unterschiede der Bewegungsverläufe sichtbar machen,
+obwohl alle Bewegungsarten denselben Gesamtweg in derselben Zeit zurücklegen.
+
+Planbudget: 70 Minuten für Schritt 8, zuzüglich 5 Minuten für die
+nachgeholte Versionierung von Schritt 7 (Planwerte, keine Zeiterfassung).
+Bearbeitete Programmdateien: main.py und visualization.py.
+motion.py und test_motion.py bleiben gemäss den vorgegebenen Änderungen
+unverändert. Keine neuen Fremdbibliotheken oder permanenten Programmdateien.
+
+## 8.0 – Versionskontrolle von Schritt 7
+
+Die übermittelte Terminal-Ausgabe zeigte vier geänderte Dateien
+(main.py, visualization.py, ENTWICKLUNGSPROTOKOLL.md, KI_Deklaration.md).
+HEAD und der lokal bekannte origin/main standen auf Commit 71ce061
+(Implement interactive simulation controls and state management, Schritt 6).
+git diff --check lieferte keine Ausgabe. Anschliessend bestätigte der
+Studierende alle sechs Versionskontrollen für Schritt 7, einschliesslich
+Commit, Push über PyCharm und Repository-Kontrolle. Die konkrete neue
+Commit-ID wurde nicht übermittelt.
+
+## 8.1 – Speicherung und Verwaltung der Versuchsreihen
+
+### main.py
+
+- completed_trials = {}: Dictionary mit den Bewegungsartschlüsseln
+  uniform, accelerated und decelerated; Werte sind vollständige Listen
+  von (Zeit, Weg)-Tupeln. Maximal ein Eintrag je Bewegungsart.
+- save_completed_trial(): erzeugt mit create_graph_points() eine neue
+  vollständige Graphliste bis duration und dem exakten Gesamtweg
+  average_speed * duration. Wiederholung ersetzt den bestehenden Eintrag.
+- update_simulation_time(): ruft die Speicherung genau beim Übergang von
+  running zu finished auf. Auch beim Pause-Klick nach Ablauf der Dauer
+  wird dieser Übergang erkannt; keine Speicherung in weiteren finished-Frames.
+- update_trial_settings(): löscht das Dictionary mit clear() ausschliesslich
+  nach einer tatsächlichen, zulässigen Parameteränderung und erfolgreicher
+  Neuberechnung der Bewegungsparameter; danach Reset. Keine Historie alter
+  Versuchsreihen und keine Wiederherstellung bei Rückkehr zu alten Werten.
+- reset_simulation(), Bewegungswechsel und Pause/Weiter erhalten die bereits
+  gespeicherten Graphen. Unvollständige Versuche werden nicht neu gespeichert.
+
+### visualization.py
+
+Der bisher statische Zähler wurde dynamisch (0 / 3 bis 3 / 3).
+Zunächst wurde nur completed_count an draw_layout() übergeben; diese
+Schnittstelle wurde in 8.3 auf das Dictionary umgestellt.
+
+## 8.2 – Vergleichsschaltfläche und Zustandslogik
+
+- comparison_active = False: unabhängige Darstellungsoption, kein fünfter
+  Simulationszustand.
+- comparison_is_available(): nutzt settings_are_editable() und verlangt
+  mindestens zwei unterschiedliche abgeschlossene Bewegungsarten.
+- toggle_comparison(): wechselt bei verfügbarer Funktion den booleschen
+  Zustand; verändert keine Zeit, Parameter oder gespeicherten Versuche.
+- toggle_simulation() und reset_simulation() deaktivieren den Vergleich.
+  Tatsächliche Bewegungs- und Parameteränderungen nutzen den bestehenden Reset.
+- mouse_pressed(): prüft COMPARISON_BUTTON und ruft toggle_comparison() auf.
+  Reset ist auch in idle bei aktivem Vergleich möglich.
+- COMPARISON_BUTTON: gemeinsame Zeichen- und Treffergeometrie.
+- draw_controls(), draw_comparison() und draw_layout() wurden an die
+  Zustandsinformation angepasst. Die aktive Vergleichsansicht wird durch
+  eine dunkle Schaltfläche mit «Einzelansicht» gekennzeichnet.
+
+| Zustand | Vergleich bei mindestens zwei gespeicherten Versuchen |
+|---|---|
+| idle | verfügbar |
+| running | gesperrt |
+| paused | gesperrt |
+| finished | verfügbar |
+
+Die gemeinsame Graphdarstellung wurde erst in 8.3 angebunden.
+
+## 8.3 – Gemeinsame Graphdarstellung und grafische Bereinigung
+
+Der Studierende entschied ausdrücklich, das optionale
+Geschwindigkeit-Zeit-Diagramm nicht umzusetzen. Die Applikation konzentriert
+sich auf den ursprünglichen Weg-Zeit-Zusammenhang und dessen Vergleich.
+Die Bereinigung wurde von Schritt 9 in Schritt 8 vorgezogen.
+
+- draw() übergibt completed_trials statt completed_count an draw_layout().
+  Die Darstellung leitet den Zähler mit len(completed_trials) daraus ab.
+- draw_graph(..., show_endpoint=True): parametrisiert die bestehende
+  Graphfunktion. In der Einzelansicht bleibt der aktuelle Endpunkt sichtbar;
+  Vergleichsgraphen werden mit show_endpoint=False gezeichnet.
+- draw_diagram(): gemeinsame feste Achsen; entweder aktueller Einzelgraph
+  oder die gespeicherten vollständigen Graphen, nicht beides zugleich.
+  Die Iteration folgt MOTION_LABELS und verwendet die konsistenten Farben.
+- draw_comparison_legend(): zeigt ausschliesslich gespeicherte Bewegungsarten.
+- Überschrift «Weg-Zeit-Diagramm», Entfernung beider Diagramm-Reiter sowie
+  der ungenutzten Konstante MAX_VELOCITY.
+- Die Skalen 0–15 s und 0–120 m, das einzelne Bewegungsobjekt und die
+  momentane Geschwindigkeit als Messwert bleiben erhalten.
+- Der Hinweis «Vergleich | Strecke und Messwerte: Einzelversuch» grenzt
+  Vergleichsgraphen von aktueller Animation und Messwerten ab.
+
+### Fachliche Referenz
+
+Bei 5 m/s Durchschnittsgeschwindigkeit und 10 s Dauer erreichen alle drei
+Kurven (10 s, 50 m). In der Versuchsmitte liegen die Wege bei 25 m
+(gleichförmig), 12,5 m (beschleunigt) und 37,5 m (verzögert).
+Im Inneren des Zeitintervalls verläuft der verzögerte Graph oben,
+der gleichförmige in der Mitte und der beschleunigte unten.
+
+### Grafischer Fehler und Korrektur
+
+Der tatsächlich ausgeführte Screenshot mit drei Vergleichsgraphen zeigte
+korrekte Kurven und Messwerte, aber eine Überlappung der orangefarbenen
+Markierung mit dem Ende von «Gleichmässig beschleunigt». Ursache waren
+feste horizontale Legendenoffsets ohne Berücksichtigung der Schriftbreiten.
+
+Die Funktion draw_comparison_legend() wurde vollständig überarbeitet:
+
+- Ermittlung der vorhandenen Schlüssel in der festen Bewegungsreihenfolge.
+- Einstellung derselben Schrift und Schriftgrösse wie beim Zeichnen.
+- Ermittlung der Textbreiten mit py5.text_width().
+- Berechnung der Eintragsbreiten aus Linienbreite (18 px), Labelabstand
+  (6 px) und tatsächlicher Textbreite.
+- Berechnung der Gesamtbreite mit 20 px Abstand zwischen Einträgen;
+  rechtsbündige Positionierung innerhalb des Diagrammpanels.
+- Fortschreibung der x-Koordinate mittels zip(keys, item_widths).
+
+Der Studierende bestätigte danach alle sieben zusätzlichen Kontrollen,
+auch die Abstände zur Achsenbeschriftung und zum Panelrand. Die Korrektur
+benötigt keine zusätzlichen Bibliotheken. Ein zweiter Screenshot wurde
+bis zur Erstellung dieser Dokumentation nicht übermittelt.
+
+## 8.4 – Systematische Tests und Qualitätskontrolle
+
+### Lokal bestätigte Kontrollen
+
+| Teilschritt | Bestätigtes Ergebnis |
+|---|---|
+| 8.0 | 6/6 Versionskontrollen (Schritt 7) |
+| 8.1 | 21/21 Kontrollpunkte |
+| 8.2 | 22/22 Kontrollpunkte |
+| 8.3 | 25/25 ursprüngliche Punkte nach Korrektur; zusätzlich 7/7 |
+| 8.4 | 18/18 Kontrollpunkte |
+
+Syntax aller vier Python-Dateien und alle 13 bestehenden Modelltests
+bestanden. Die acht zusätzlichen Regressionstestmethoden bestanden.
+git diff --check ohne Ausgabe; abschliessender Programmneustart und
+Standardkonfiguration (uniform, 5 m/s, 10 s, idle, 0 / 3) bestätigt.
+
+Grafisch überprüfte Grenzfallreihen:
+
+| Durchschnitt | Dauer | Gesamtweg | Endgeschwindigkeiten (gleichförmig / beschleunigt / verzögert) |
+|---|---|---|---|
+| 2 m/s | 5 s | 10 m | 2 / 4 / 0 m/s |
+| 8 m/s | 15 s | 120 m | 8 / 16 / 0 m/s |
+| 7 m/s | 9 s | 63 m | 7 / 14 / 0 m/s |
+
+Die Werte sind mathematische Sollwerte; die visuellen Funktionskontrollen
+wurden durch den Studierenden bestätigt, nicht instrumentell vermessen.
+
+### Externer Regressionstest
+
+Datei: BewegungsLabor_Test_8_4.py, ausserhalb des Projektordners im
+Download-Ordner. unittest, unittest.mock.Mock und patch simulieren py5,
+Mausdaten und die monotone Zeitquelle. Das Skript importiert die lokalen
+Projektdateien und verändert deren Quellcode nicht.
+
+| Testmethode | Prüfschwerpunkt |
+|---|---|
+| test_01_completion_only_and_replacement | Speicherung nur bei Abschluss, Ersatz, keine wiederholte Speicherung |
+| test_02_pause_resume_and_end_priority | Pause, Weiter und Vorrang des regulären Endes |
+| test_03_series_lifecycle | Erhalt und Löschen der Versuchsreihe, Zustandsregeln |
+| test_04_availability_matrix | 16 Kombinationen aus vier Zuständen und vier Zählerständen |
+| test_05_all_saved_graphs | 77 Parameterkombinationen, 231 gespeicherte Graphen; Ursprung, Endpunkt, Abtastung, analytische Werte und Reihenfolge |
+| test_06_mouse_and_layout_dispatch | Simulierte Mausinteraktion, Zustände und Datenübergabe |
+| test_07_diagram_and_endpoint | Einzel-/Vergleichsansicht, Graphaufrufe und Endpunktmarkierung |
+| test_08_legend_geometry | Alle Zweierkombinationen und Dreiervergleich; simulierte Textbreiten, Farben und Abstände |
+
+Ausführung im Projektordner:
+
+```bash
+python -m py_compile main.py motion.py visualization.py test_motion.py
+python -m unittest -v test_motion
+python ~/Downloads/BewegungsLabor_Test_8_4.py
+git diff --check
+python main.py
+```
+
+Am 13.12.2026 wurde die im KI-Arbeitsbereich vorhandene rekonstruierte
+Fassung erneut geprüft: Syntax aller vier Dateien, 13 Modelltestmethoden
+und 8 Regressionstestmethoden erfolgreich. Die lokalen Ergebnisse sind
+separat durch den Studierenden bestätigt. Die nach 8.3 gespeicherten
+Original-Python-Dateien wurden noch nicht erneut übermittelt; die
+Rekonstruktion ist deshalb nicht als bytegleiche Endfassung zu verstehen.
+Mock-Tests prüfen keine echte Schriftmetrik, Projektion oder Eingabelatenz.
+Keine instrumentelle Messung von Bildrate oder Zeitgenauigkeit und kein
+bestätigter Unterrichts- oder Projektionstest. Checklistenpunkte und
+parametrisierte Szenarien werden nicht als unabhängige Einzeltests addiert.
+
+## Technische Entscheidungen und prüfungsrelevante Konzepte
+
+- Dictionary mit beschränktem Umfang statt komplexer Versuchsobjekte;
+  Listen von Tupeln, Schlüsselerzeugung, Ersetzung, clear(), len(), in.
+- Zeitpunkt der Speicherung an einem eindeutigen Zustandsübergang;
+  kein Seiteneffekt der wiederholten grafischen Darstellung.
+- Trennung von Simulationszustand und boolescher Darstellungsoption;
+  zentrale Sperrlogik und Wiederverwendung bestehender Reset-Funktionen.
+- Neue Liste pro Speicherung; Graphpunktberechnung und physikalisches
+  Modell bleiben gemeinsam genutzt (DRY).
+- Parametrisierung von Zeichenfunktionen, Standardargumente, Schnittstellen
+  und Übergabe des Dictionaries zwischen main.py und visualization.py.
+- Dynamische Geometrie, Textbreiten, Listenkomprehension, sum(), zip(),
+  rechtsbündige Ausrichtung und konsistente Farbzuordnung.
+- Regressionstests, kontrollierte Zeitquelle, Mock, patch, Subtests und
+  analytische Sollwerte; Abgrenzung von realen GUI-Tests.
+
+## 8.5 – Abgrenzung, Dokumentation und Versionierung
+
+Technisch implementiert und lokal erfolgreich geprüft: alle vorgesehenen
+Kernfunktionen einschliesslich Vergleichsmodus. Das optionale zweite
+Diagramm ist bewusst nicht Bestandteil des finalen Funktionsumfangs.
+Die konkrete verbindliche Projekteingabe und das Checkpoint-Feedback
+liegen weiterhin nicht vollständig vor. Eine gegebenenfalls notwendige
+formelle Anpassung ist anhand der tatsächlichen Unterlagen zu klären.
+
+Geplant: Gesamtregression, Feinschliff und Reproduzierbarkeitsprüfung in
+Schritt 9; README, Abgabeunterlagen und finale Dokumentation in Schritt 10.
+Das externe Testskript bleibt vorläufig ausserhalb des Projektordners;
+seine dauerhafte Ablage bzw. Aufnahme in die Abgabe ist noch zu entscheiden.
+
+Vorgesehener Commit:
+`Implement completed trial comparison and streamline diagram layout`
+
+Stand dieser Fassung: Dokumentation zur lokalen Übernahme erstellt;
+Commit, Push und Repository-Kontrolle für Schritt 8 noch ausstehend.
+
 ---
 
 # Aktuelle Softwarearchitektur
@@ -1769,9 +2012,11 @@ ausstehend.
 ## main.py
 
 Zentrale Programmsteuerung, Zeitmessung, vier Simulationszustände,
-Mausinteraktion (Auswahl, Regler und Drag), zentrale Parameteraktualisierung,
-Bewegungsanimation, Graphpunktberechnung und Verbindung zwischen
-physikalischem Modell und grafischer Darstellung.
+Mausinteraktion (Auswahl, Regler, Drag und Vergleich), zentrale
+Parameteraktualisierung, Bewegungsanimation, Graphpunktberechnung,
+Speicherung abgeschlossener Versuche und Verwaltung der Versuchsreihen,
+Vergleichszustand und Verbindung zwischen physikalischem Modell und
+grafischer Darstellung.
 
 ## motion.py
 
@@ -1781,13 +2026,16 @@ wiederverwendbare Berechnungsfunktionen.
 ## visualization.py
 
 Grafische Darstellung, Layout, Zeichenfunktionen,
-Koordinatenumrechnung, dynamische Weg-Zeit-Graphen
-und zustandsabhängige Bedienelemente mit zentraler Geometrie für
-Schaltflächen, Auswahlzeilen und Regler.
+Koordinatenumrechnung, dynamische Weg-Zeit-Graphen in Einzel- und
+Vergleichsansicht, dynamische Vergleichslegende und zustandsabhängige
+Bedienelemente mit zentraler Geometrie für Schaltflächen, Auswahlzeilen
+und Regler.
 
 ## test_motion.py
 
-Automatisierte Überprüfung des physikalischen Modells.
+Automatisierte Überprüfung des physikalischen Modells. Externe
+Regressionstestskripte aus den Schritten 7.4 und 8.4 ergänzen die
+Kontrollen; sie liegen ausserhalb des eigentlichen Projektordners.
 
 ## README.md
 
@@ -1813,8 +2061,8 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 # Weitere Entwicklungsschritte
 
 6. Simulationssteuerung – abgeschlossen und versioniert
-7. Bewegungsauswahl und Parametersteuerung – technisch abgeschlossen, Versionierung ausstehend
-8. Vergleichsmodus
+7. Bewegungsauswahl und Parametersteuerung – abgeschlossen und versioniert
+8. Vergleichsmodus – technisch abgeschlossen und lokal getestet; Dokumentation zur Übernahme erstellt, Versionierung ausstehend
 9. Testing und Feinschliff
 10. Dokumentation und Abschluss
 
