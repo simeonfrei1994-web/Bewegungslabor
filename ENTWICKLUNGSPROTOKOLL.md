@@ -31,6 +31,31 @@ Die KI-Nutzung wird separat in KI_Deklaration.md dokumentiert.
 
 ---
 
+# Schritt 0 – Projektfindung und konzeptionelle Abgrenzung
+
+## Ursprüngliche Idee und Weiterentwicklung
+
+Die ursprüngliche Projektidee war der Vergleich zweier gleichförmiger Bewegungen auf parallelen Strecken mit individuell einstellbaren Geschwindigkeiten. Im gemeinsamen Weg-Zeit-Diagramm sollten Einholen und Überholen untersucht werden.
+
+Nach dem rückblickenden Bericht des Studierenden vom 13.12.2026 wies der Dozent im Teams-Chat auf ein ähnliches Vorhaben einer anderen Gruppe hin. In der zweiten Modulveranstaltung (der ersten vom Studierenden besuchten Veranstaltung) wurde dies mündlich besprochen. Der Studierende schlug selbst vor, statt zweier Bewegungsobjekte drei Bewegungsarten miteinander zu vergleichen. Der Dozent stimmte mündlich zu; auch Mitstudierende reagierten positiv.
+
+Der hochgeladene Originalchat zur Projektfindung belegt die Auswahl der ursprünglichen Variante 2 und den Auftrag des Studierenden, das Projekt wegen der Ähnlichkeit mit dem anderen Vorhaben auf gleichförmige, beschleunigte und verzögerte Bewegungen auszurichten. ChatGPT unterstützte die Ausarbeitung dieses Vorschlags.
+
+## Fachliche und technische Begründung
+
+- Inhaltliche Eigenständigkeit gegenüber dem anderen Projekt (Schnittpunkt zweier linearer Weg-Zeit-Graphen).
+- Untersuchung konstanter, zunehmender und abnehmender Geschwindigkeit anhand der Graphsteigung.
+- Ein einzelnes animiertes Objekt und ein gemeinsames parametrisiertes Bewegungsmodell reduzieren die technische und visuelle Komplexität.
+- Gespeicherte Versuche ermöglichen einen direkten Vergleich der Graphformen.
+
+## Formeller Stand der Projekteingabe
+
+Die ursprüngliche Projektidee liegt als PDF vor. Nach Angaben des Studierenden wurde nach der mündlichen Zustimmung keine separate verbindliche schriftliche Projekteingabe via Formular eingereicht, da er die mündliche Vereinbarung als ausreichend verstand. Die LNW-Unterlagen (S. 4–5) sehen jedoch eine verbindliche Formulareingabe nach dem Go und einen begründeten Abänderungsantrag bei Änderungen vor. Eine ausdrückliche Befreiung von der schriftlichen Eingabe oder ein formeller Abänderungsantrag sind nicht belegt. Die mündliche inhaltliche Zustimmung wird deshalb nicht als formelle schriftliche Genehmigung ausgegeben.
+
+Quellen: «Ursprüngliche Projektidee 2.pdf», Originalchat zur Projektideenfindung («Eingefügter Text(7).txt»), rückblickende Angaben des Studierenden vom 13.12.2026 und offizielle LNW-Unterlagen. Der damalige Teams-Kommentar des Dozenten liegt hier nicht als Original vor; die mündliche Besprechung ist als Erinnerung des Studierenden dokumentiert.
+
+---
+
 # Schritt 1 – Entwicklungsumgebung einrichten
 
 ## Entwicklungsziel
@@ -2207,6 +2232,19 @@ Commit, Push und Repository-Kontrolle von Schritt 9 stehen zum Zeitpunkt
 dieser Dokumentation noch aus; sie werden erst nach tatsächlicher
 Bestätigung als abgeschlossen vermerkt.
 
+Nachtrag vom 13.12.2026: Commit und lokaler Remote-Tracking-Stand
+wurden durch die tatsächliche Terminal-Ausgabe bestätigt:
+
+```text
+c0c8878 (HEAD -> main, origin/main) Finalize usability refinements and add reproducible regression tests
+## main...origin/main
+```
+
+Die fünf Python-Dateien des Commits, des lokalen Arbeitsverzeichnisses
+und der hochgeladenen Originale stimmen anhand ihrer Git-Blob-IDs
+überein. Die abschliessende Kontrolle des GitHub-Repositorys im Browser
+ist noch offen (Schritt 10.4).
+
 ## 9.6 – Übergabe und Abgrenzung
 
 Die eigentliche Programmierung ist nach den bestätigten Funktionskontrollen
@@ -2215,6 +2253,85 @@ README, requirements.txt, vollständiger KI-Deklaration (Schritt 1 noch
 anhand Originalchat zu ergänzen), finaler Versionierung, Screenshots,
 ZIP-Archiv und Mahara-Abgabe. Die systematische Lernphase folgt getrennt.
 Übergabeprompt folgt nach Bestätigung der Versionierung von Schritt 9.
+
+---
+
+# Schritt 10 – Dokumentation und Projektabschluss (Stand 13.12.2026)
+
+## 10.1 – Finaler Ist-Stand
+
+Die lokal bestätigte Umgebung ist Python 3.14.0, Java 19.0.1 und py5 0.10.12a0 unter macOS mit PyCharm 2025.2.3 und aktiver `.venv`. Die Versionen wurden anhand der Terminal-Ausgaben überprüft.
+
+Der letzte bestätigte technische Commit ist `c0c8878` (siehe Nachtrag zu 9.5). Abgleich der Git-Blob-IDs der fünf Python-Originaldateien mit den lokalen Dateien und dem Commit:
+
+| Datei | Git-Blob-ID |
+| --- | --- |
+| main.py | `9370c8cc9c7b737d2399d576ee28a8a22c35e302` |
+| motion.py | `8ab0f3d657eb4e40e35d68a6c300cd692f7319a9` |
+| visualization.py | `5222e9fa959d48770e0c04a304c20815e3af80b5` |
+| test_motion.py | `951faf4259867cb643f3cc3754b1a1dd49d4e3c7` |
+| test_simulation.py | `35e841693ead4edea56aeeebca3cd0a6d65d0bb4` |
+
+Bei der erneuten KI-seitigen Ausführung der unveränderten Originaldateien am 13.12.2026 in einer separaten Umgebung mit Python 3.13.5 waren die Syntaxkontrolle aller fünf Python-Dateien und alle 21 Testmethoden erfolgreich (`Ran 21 tests in 0.150s`, `OK`). Die Regressionstests verwenden simuliertes py5 und eine simulierte Zeitquelle. Dies ist kein zusätzlicher lokaler macOS-GUI-Test. Die zuvor bestätigten lokalen Tests aus Schritt 9 bleiben davon getrennt.
+
+Prüfungstermin gemäss Angaben des Studierenden: 16.12.2026, 10:30 Uhr. Daraus ergibt sich nach der 48-Stunden-Regel (LNW, S. 7) die Abgabefrist 14.12.2026, 10:30 Uhr.
+
+Status: abgeschlossen.
+
+## 10.2 – README und Abhängigkeiten
+
+- README.md mit Projektbeschreibung, didaktischem Nutzen, Bedienung, Architektur, Installations- und Startanleitung, Tests, Grenzen und Quellen erstellt.
+- requirements.txt mit `py5==0.10.12a0` erstellt. py5 ist die einzige direkt benötigte externe Python-Bibliothek; transitive Abhängigkeiten werden nicht separat fixiert. Java ist eine separate Voraussetzung.
+- Der Studierende bestätigte die Übernahme beider Dateien, die Kontrolle der Markdown-Vorschau, den Inhalt der requirements.txt und den Git-Status ohne Änderungen am bestehenden Programmcode.
+- Eine vollständige Neuinstallation in einer frischen Umgebung ist nicht als getestet dokumentiert.
+
+Status: abgeschlossen.
+
+## 10.3 – Prozessreflexion und Dokumentation
+
+### Checkpoint I (04.11.2026)
+
+Nach Angaben des Studierenden vom 13.12.2026 konnte er wegen einer schulinternen Weiterbildung nicht teilnehmen. Er teilte die Abwesenheit dem Dozenten mit und erhielt darauf keine Rückmeldung. Er ging davon aus, dass dies in Ordnung war. Eine ausdrückliche Entschuldigungsgenehmigung oder Dispensation ist nicht belegt. Es liegen keine Rückmeldungen aus diesem Checkpoint vor. Eine Teilnahme, Präsentation oder Diskussion an diesem Termin wird nicht behauptet.
+
+### Checkpoint II (25.11.2026)
+
+Der vorliegende Screenshot des Teams-Beitrags vom 25.11., 12:22 Uhr, trägt den Titel «CHECKPOINT 2: Drei Bewegungsformen» und enthält den GitHub-Link sowie einen Layoutentwurf mit horizontaler Bewegungsstrecke, drei Bewegungsarten, Weg-Zeit-Diagramm, Simulationssteuerung, Live-Messwerten und Vergleichsbereich. Die Beschriftung kennzeichnet ihn als Entwurf mit inaktiver Bedienung. Er belegt die Veröffentlichung des Konzepts, nicht die vollständige Funktionsfähigkeit zu diesem Zeitpunkt.
+
+Nach dem rückblickenden Bericht des Studierenden beurteilten Mitstudierende die Darstellung mündlich positiv: optisch ansprechend, professionell und sinnvoll aufgebaut. Er entschied deshalb, in dieser gestalterischen Richtung weiterzuarbeiten. Eine konkrete Korrekturforderung oder zusätzliche Rückmeldung des Dozenten zum zweiten Checkpoint wurde nicht berichtet.
+
+Einbezug in die Entwicklung: Die Zweiteilung in Bewegungsstrecke/Diagramm und Bedienung/Messwerte, die farbliche Zuordnung der Bewegungsarten und die Vergleichsfunktion wurden im weiteren Projekt beibehalten und funktional ausgearbeitet. Der Entwurf wurde später durch Versuchseinstellungen und differenzierte Zustandsanzeigen ergänzt. Diese Erweiterungen werden nicht den Checkpoint-Rückmeldungen zugeschrieben, sondern sind eigene, im Entwicklungsprozess dokumentierte Entscheidungen.
+
+Quelle: Teams-Screenshot (25.11.2026, 12:22 Uhr) und rückblickende Angaben des Studierenden vom 13.12.2026. Die mündlichen Rückmeldungen werden sinngemäss, nicht als wörtliche Zitate wiedergegeben.
+
+### Abgleich von Projektidee, mündlich vereinbartem Konzept und Endprodukt
+
+| Merkmal | Ursprüngliche Idee | Mündlich vereinbartes Grundkonzept / dokumentierte Weiterentwicklung | Endprodukt |
+| --- | --- | --- | --- |
+| Fachlicher Schwerpunkt | Einholen und Überholen | Drei Bewegungsarten vergleichen | Graphform, Steigung und momentane Geschwindigkeit untersuchen |
+| Bewegungsobjekte | Zwei gleichzeitig | Ein Objekt pro Versuch (im Originalchat ausgearbeitet) | Ein Objekt pro Versuch |
+| Bewegungsarten | Gleichförmig | Gleichförmig, beschleunigt, verzögert | Gleichförmig, gleichmässig beschleunigt, gleichmässig verzögert |
+| Parameter | Zwei Geschwindigkeiten | Zunächst feste Parameter (Originalchat) | Einstellbare Durchschnittsgeschwindigkeit 2–8 m/s und Dauer 5–15 s |
+| Vergleich | Gleichzeitige Bewegungen | Vergleich der Graphen | Gespeicherte vollständige Versuche unter identischen Einstellungen |
+| Diagramm | Weg-Zeit | Weg-Zeit | Weg-Zeit; momentane Geschwindigkeit als Messwert |
+
+Die mündliche Zustimmung betrifft nach dem Bericht des Studierenden die grundlegende Umstellung auf drei Bewegungsarten. Die weiteren Details der mittleren Spalte stammen aus dem Originalchat zur Konzeptausarbeitung und sind nicht als einzeln genehmigte Anforderungen belegt. Mangels schriftlicher verbindlicher Projekteingabe ist ein formaler Soll-Ist-Abgleich mit einer solchen Eingabe nicht möglich.
+
+Die in Schritt 3 gewählte Erweiterung um zwei einstellbare Versuchsparameter unterstützt selbstständiges Experimentieren bei kontrollierten Bedingungen. Der Gesamtweg ergibt sich aus Durchschnittsgeschwindigkeit mal Versuchsdauer. Das optionale Geschwindigkeit-Zeit-Diagramm wurde bewusst nicht umgesetzt, um das Weg-Zeit-Diagramm als didaktischen Kern zu sichern; es wäre eine sinnvolle spätere Erweiterung. Die momentane Geschwindigkeit wird bereits angezeigt. Eine zusätzliche formelle Genehmigung dieser späteren Entscheidungen ist nicht dokumentiert.
+
+### Stand der Dokumentation
+
+Die Vorgeschichte, Checkpoint-Erfahrungen, bestätigte Versionierung, README und Abhängigkeiten wurden in dieses Protokoll eingearbeitet. Die separate KI-Deklaration wurde um die Projektfindung, belegbare Angaben zu Schritt 1 und die Abschlussarbeiten ergänzt. Der vollständige Originalchat zu Schritt 1 liegt weiterhin nicht vor; die verfügbaren Originalprompts sind gekennzeichnet. Die bestehenden Python-Dateien wurden nicht geändert.
+
+Status: Dokumentationsfassungen erstellt; lokale Übernahme und Kontrolle noch ausstehend.
+
+## 10.4–10.7 – Noch ausstehende Abschlussarbeiten
+
+- Lokale finale Syntax-, Test- und GUI-Kontrolle; Markdown-Kontrolle; finaler Commit, Push und Browserkontrolle des Repositorys.
+- Aktuelle Screenshots und ZIP-Archiv aus dem finalen Stand erstellen und überprüfen.
+- Mahara-Ansicht, GitHub-Link, Screenshots und ZIP-Archiv bereitstellen; tatsächliche Abgabe und Sichtbarkeit kontrollieren.
+- Projektabschluss bestätigen und separate Lern- und Prüfungsvorbereitungsphase beginnen.
+
+Diese Arbeiten sind zum Dokumentationsstand noch nicht als ausgeführt bestätigt. Keine neue Programmfunktion vorgesehen.
 
 ---
 
@@ -2255,12 +2372,11 @@ externen Skripte aus 7.4 und 8.4 bleiben ausserhalb.
 
 ## README.md
 
-Geplant für Schritt 10: Projektbeschreibung, Installation, Programmstart
-und Bedienung der fertigen Applikation.
+In Schritt 10.2 erstellt und lokal übernommen: Projektbeschreibung, Installation, Programmstart, Bedienung, Architektur, Tests, Grenzen und Quellen.
 
 ## requirements.txt
 
-Geplant für Schritt 10: Angabe der benötigten externen Bibliothek.
+In Schritt 10.2 erstellt und lokal überprüft: py5==0.10.12a0.
 
 ## KI_Deklaration.md
 
@@ -2279,8 +2395,8 @@ Testergebnisse und Grundlagen der späteren Lernphase.
 6. Simulationssteuerung – abgeschlossen und versioniert
 7. Bewegungsauswahl und Parametersteuerung – abgeschlossen und versioniert
 8. Vergleichsmodus – abgeschlossen und versioniert (bestätigt in 9.1)
-9. Testing und Feinschliff – technisch abgeschlossen und lokal getestet; Dokumentation zur Übernahme erstellt, Versionierung und Übergabe ausstehend
-10. Dokumentation und Abschluss – geplant
+9. Testing und Feinschliff – abgeschlossen, lokal getestet und mit c0c8878 versioniert; Remote-Tracking-Stand bestätigt
+10. Dokumentation und Abschluss – 10.1–10.2 abgeschlossen, 10.3 Dokumentationsfassungen erstellt; finale Versionierung und Abgabe ausstehend
 
 Nach Fertigstellung beginnt die separate Phase der
 Erarbeitung des Programmierverständnisses anhand
